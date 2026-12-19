@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Info,
+  Pause,
   Play,
   Plus,
   Volume2,
@@ -32,11 +33,11 @@ const HERO_SIZE =
 const roundButton =
   "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-crown-line/80 text-white hover:bg-white hover:text-crown-ink";
 
+const stageButton =
+  "flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-crown-ink/60 text-white hover:border-white hover:bg-crown-ink";
+
 const arrowButton =
   "absolute inset-y-0 z-10 hidden w-16 items-center justify-center text-white/60 hover:text-white focus-visible:-outline-offset-4 md:flex";
-
-const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const getMediaUrl = (path) => {
   if (!path || typeof path !== "string") return "";
@@ -94,6 +95,7 @@ function Hero({
   const [muted, setMuted] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
   const [isHeld, setIsHeld] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   // Index of the slide whose trailer has really started playing.
   const [playingSlide, setPlayingSlide] = useState(null);
 
@@ -226,7 +228,7 @@ function Hero({
 
   // Picture first, then the trailer, then the next movie.
   useEffect(() => {
-    if (!isVisible || phase === "trailer" || prefersReducedMotion()) {
+    if (!isVisible || isPaused || phase === "trailer") {
       return undefined;
     }
 
@@ -243,22 +245,29 @@ function Hero({
       phase === "finished" ? AFTER_TRAILER_TIME : SLIDE_TIME
     );
     return () => window.clearTimeout(timer);
-  }, [isVisible, isHeld, phase, trailerSrc, movies.length, goNext, setPhase]);
+  }, [isVisible, isPaused, isHeld, phase, trailerSrc, movies.length, goNext, setPhase]);
 
   // Move on if the trailer is too slow to start.
   useEffect(() => {
-    if (!isVisible || phase !== "trailer" || playingSlide === currentSlide) {
+    if (
+      !isVisible ||
+      isPaused ||
+      phase !== "trailer" ||
+      playingSlide === currentSlide
+    ) {
       return undefined;
     }
 
     const timer = window.setTimeout(() => setPhase("finished"), TRAILER_WAIT);
     return () => window.clearTimeout(timer);
-  }, [isVisible, phase, playingSlide, currentSlide, setPhase]);
+  }, [isVisible, isPaused, phase, playingSlide, currentSlide, setPhase]);
 
   // Play the trailer while it is showing.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || phase !== "trailer" || !isVisible) return undefined;
+    if (!video || phase !== "trailer" || !isVisible || isPaused) {
+      return undefined;
+    }
 
     let active = true;
 
@@ -277,7 +286,7 @@ function Hero({
       active = false;
       video.pause();
     };
-  }, [phase, currentSlide, isVisible, setPhase]);
+  }, [phase, currentSlide, isVisible, isPaused, setPhase]);
 
   const handleTrailerTimeUpdate = (event) => {
     if (event.currentTarget.currentTime >= TRAILER_LIMIT) setPhase("finished");
@@ -533,16 +542,29 @@ function Hero({
         </>
       )}
 
-      {isTrailerShowing && (
-        <button
-          type="button"
-          onClick={() => setMuted((current) => !current)}
-          aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
-          className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-crown-ink/60 text-white hover:border-white hover:bg-crown-ink md:bottom-12 md:right-20 md:top-auto"
-        >
-          {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
-        </button>
-      )}
+      <div className="absolute right-4 top-4 z-10 flex gap-3 md:bottom-12 md:right-20 md:top-auto">
+        {(trailerSrc || movies.length > 1) && (
+          <button
+            type="button"
+            onClick={() => setIsPaused((current) => !current)}
+            aria-label={isPaused ? "Play the slider" : "Pause the slider"}
+            className={stageButton}
+          >
+            {isPaused ? <Play size={20} fill="currentColor" /> : <Pause size={20} fill="currentColor" />}
+          </button>
+        )}
+
+        {isTrailerShowing && (
+          <button
+            type="button"
+            onClick={() => setMuted((current) => !current)}
+            aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
+            className={stageButton}
+          >
+            {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

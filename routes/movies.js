@@ -24,6 +24,7 @@ const User = require("../models/users");
 const Watchlist = require("../models/watchlists");
 const { createMovieCache } = require("../services/movieCache");
 const { getPosterImage, withPosterSizes } = require("../services/posterImages");
+const { makeStreamable } = require("../services/streamableVideo");
 
 const router = express.Router();
 
@@ -92,6 +93,12 @@ async function uploadMedia(file, folderName) {
     );
   }
 
+  // Make sure trailers start quickly on the site.
+  const body =
+    folderName === "movie_trailers" && file.mimetype === "video/mp4"
+      ? await makeStreamable(file.buffer)
+      : file.buffer;
+
   const extension = path.extname(file.originalname || "").toLowerCase();
   const safeExtension = /^\.[a-z0-9]{1,10}$/.test(extension) ? extension : "";
   const filename = `${crypto.randomBytes(16).toString("hex")}${safeExtension}`;
@@ -101,7 +108,7 @@ async function uploadMedia(file, folderName) {
     new PutObjectCommand({
       Bucket: bucketName,
       Key: key,
-      Body: file.buffer,
+      Body: body,
       ContentType: file.mimetype,
       CacheControl: "public, max-age=31536000",
     }),

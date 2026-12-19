@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 
 import Artwork from "../brand/Artwork";
 
 // Wait this long on the picture before the trailer starts (milliseconds).
 const PICTURE_TIME = 2500;
 
-const prefersReducedMotion = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stageButton =
+    "flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-crown-ink/60 text-white hover:border-white hover:bg-crown-ink";
 
 // Full-width picture behind the movie title. The trailer plays over it once,
 // silently at first, and pauses while it can't be seen.
@@ -21,6 +21,7 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
     const [isPlaying, setIsPlaying] = useState(false);
     const [isFinished, setIsFinished] = useState(false);
     const [muted, setMuted] = useState(true);
+    const [isStopped, setIsStopped] = useState(false);
 
     useEffect(() => {
         let inView = true;
@@ -44,7 +45,7 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
     }, []);
 
     useEffect(() => {
-        if (!trailer || prefersReducedMotion()) return undefined;
+        if (!trailer) return undefined;
 
         const timer = window.setTimeout(() => setIsStarted(true), PICTURE_TIME);
         return () => window.clearTimeout(timer);
@@ -53,7 +54,7 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
     useEffect(() => {
         const video = videoRef.current;
 
-        if (!video || !isStarted || isFinished || !isVisible || isPaused) {
+        if (!video || !isStarted || isFinished || !isVisible || isPaused || isStopped) {
             return undefined;
         }
 
@@ -74,7 +75,7 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
             active = false;
             video.pause();
         };
-    }, [isStarted, isFinished, isVisible, isPaused]);
+    }, [isStarted, isFinished, isVisible, isPaused, isStopped]);
 
     const showTrailer = isPlaying && !isFinished;
 
@@ -116,14 +117,25 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-crown-ink from-25% via-crown-ink/75 via-55% to-transparent md:h-2/5 md:from-5% md:via-crown-ink/40" />
 
             {showTrailer && (
-                <button
-                    type="button"
-                    onClick={() => setMuted((current) => !current)}
-                    aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
-                    className="absolute right-4 top-4 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-crown-ink/60 text-white hover:border-white hover:bg-crown-ink md:bottom-12 md:right-12 md:top-auto"
-                >
-                    {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
-                </button>
+                <div className="absolute right-4 top-4 z-20 flex gap-3 md:bottom-12 md:right-12 md:top-auto">
+                    <button
+                        type="button"
+                        onClick={() => setIsStopped((current) => !current)}
+                        aria-label={isStopped ? "Play trailer" : "Pause trailer"}
+                        className={stageButton}
+                    >
+                        {isStopped ? <Play size={20} fill="currentColor" /> : <Pause size={20} fill="currentColor" />}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setMuted((current) => !current)}
+                        aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
+                        className={stageButton}
+                    >
+                        {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+                    </button>
+                </div>
             )}
         </div>
     );

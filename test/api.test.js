@@ -247,3 +247,28 @@ test("only this app's own posters can be resized", () => {
     assert.equal(locatePoster(bad), null);
   }
 });
+
+test("only videos that start slowly are rebuilt", async () => {
+  const {
+    makeStreamable,
+    startsSlowly,
+  } = require("../services/streamableVideo");
+  const file = (...names) =>
+    Buffer.concat(
+      names.map((name) => {
+        const box = Buffer.alloc(16);
+        box.writeUInt32BE(16, 0);
+        box.write(name, 4, "latin1");
+        return box;
+      }),
+    );
+
+  assert.equal(startsSlowly(file("ftyp", "moov", "mdat")), false);
+  assert.equal(startsSlowly(file("ftyp", "mdat", "moov")), true);
+  assert.equal(startsSlowly(file("ftyp", "moov", "moof", "mdat")), true);
+  assert.equal(startsSlowly(Buffer.from("not a video")), false);
+
+  // A file that can't be rebuilt is kept as it was.
+  const broken = file("ftyp", "moov", "moof", "mdat");
+  assert.equal(await quiet(() => makeStreamable(broken)), broken);
+});

@@ -16,9 +16,9 @@ function DeleteGenreModal({
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-crown-surface border border-crown-line rounded-lg"
+                className="w-full max-w-md bg-[#1d160f] border border-[#3d2f24] rounded-lg shadow-2xl"
             >
-                <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-crown-line">
+                <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-[#3d2f24]">
                     <h2 className="text-lg font-semibold text-white">
                         Delete Genre
                     </h2>
@@ -26,7 +26,7 @@ function DeleteGenreModal({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="flex items-center justify-center w-9 h-9 rounded-md text-gray-400 hover:text-white hover:bg-crown-raised transition"
+                        className="flex items-center justify-center w-9 h-9 rounded-md text-gray-400 hover:text-white hover:bg-[#2a2018] transition"
                         aria-label="Close"
                     >
                         <X size={20} />
@@ -58,11 +58,11 @@ function DeleteGenreModal({
                     </div>
                 </div>
 
-                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-crown-line">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-[#3d2f24]">
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-crown-line text-gray-300 hover:bg-crown-raised hover:text-white text-sm font-medium transition"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-[#3d2f24] text-gray-300 hover:bg-[#2a2018] hover:text-white text-sm font-medium transition"
                     >
                         Cancel
                     </button>

@@ -286,31 +286,35 @@ function AuthPage() {
     };
 
     const inputClass =
-        "h-10 w-full min-w-0 rounded-md border border-crown-line bg-crown-ink pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-crown-coral focus:ring-1 focus:ring-crown-coral md:h-11";
+        "h-10 w-full min-w-0 rounded-md border border-[#2a2018] bg-[#151009] pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#f5b81c] focus:ring-1 focus:ring-[#f5b81c] md:h-11";
 
     const labelClass =
         "mb-1 block text-xs font-medium text-gray-300 sm:text-sm";
 
     return (
-        <main className="fixed inset-0 z-[100] h-dvh w-full overflow-hidden bg-crown-ink text-white">
+        <main className="fixed inset-0 z-[100] h-dvh w-full overflow-hidden bg-[#0d0907] text-white">
+            {/* Ambient brand glow */}
+            <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-crown-gold/15 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-crown-clay/15 blur-3xl" aria-hidden="true" />
+            <div className="adire-pattern pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
 
             <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3 py-3 sm:px-6 md:px-8">
 
                 <section className="w-full max-w-[360px] sm:max-w-[390px] md:max-w-[420px] lg:max-w-[430px]">
 
                     {/* HEADER */}
-                    <header className="mb-6">
-                        <Link to="/" aria-label="CrownMovie home" className="mb-5 inline-flex">
+                    <header className="mb-5 text-center">
+                        <Link to="/" aria-label="CrownMovie home" className="mb-5 inline-flex transition hover:opacity-90">
                             <Logo size="lg" />
                         </Link>
 
-                        <h1 className="text-2xl font-bold">
+                        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                             {mode === "signup"
                                 ? "Join CrownMovie"
                                 : "Welcome back"}
                         </h1>
 
-                        <p className="mt-1 text-gray-300">
+                        <p className="mt-1 text-xs leading-5 text-gray-400 sm:text-sm">
                             {mode === "signup"
                                 ? "Create your account to get started."
                                 : "Sign in to continue watching."}
@@ -319,32 +323,33 @@ function AuthPage() {
                     </header>
 
                     {/* AUTH CARD */}
-                    <div className="overflow-hidden rounded-md bg-crown-surface">
+                    <div className="overflow-hidden rounded-2xl border border-crown-line bg-[#1d160f]/90 shadow-2xl shadow-black/60 backdrop-blur">
+                        <div className="kente-stripe h-1 w-full" aria-hidden="true" />
                         <div className="p-4 sm:p-5 md:p-6">
 
                         {/* TABS */}
-                        <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-crown-night p-1">
+                        <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-[#151009] p-1">
 
                             <button
                                 type="button"
                                 onClick={() => switchMode("signup")}
                                 className={`rounded-md py-2 text-sm font-semibold transition ${mode === "signup"
-                                        ? "bg-crown-line text-white"
+                                        ? "bg-[#f5b81c] text-crown-ink shadow"
                                         : "text-gray-400 hover:text-white"
                                     }`}
                             >
-                                Sign up
+                                Sign Up
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => switchMode("signin")}
                                 className={`rounded-md py-2 text-sm font-semibold transition ${mode === "signin"
-                                        ? "bg-crown-line text-white"
+                                        ? "bg-[#f5b81c] text-crown-ink shadow"
                                         : "text-gray-400 hover:text-white"
                                     }`}
                             >
-                                Sign in
+                                Sign In
                             </button>
 
                         </div>
@@ -590,15 +595,15 @@ function AuthPage() {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="min-h-10 w-full rounded-md bg-crown-coral px-4 py-2.5 text-base font-bold text-crown-ink transition hover:bg-crown-coral-hi active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 md:min-h-11"
+                                className="min-h-10 w-full rounded-full bg-[#f5b81c] px-4 py-2.5 text-sm font-bold text-crown-ink transition hover:bg-[#d99a0b] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 md:min-h-11"
                             >
                                 {isSubmitting
                                     ? mode === "signup"
                                         ? "Creating account..."
                                         : "Signing in..."
                                     : mode === "signup"
-                                        ? "Create account"
-                                        : "Sign in"}
+                                        ? "Create Account"
+                                        : "Sign In"}
                             </button>
 
                         </form>
@@ -622,7 +627,7 @@ function AuthPage() {
                                 className="font-semibold text-sky-400 hover:text-white hover:underline"
                             >
                                 {mode === "signup"
-                                    ? "Sign in"
+                                    ? "Sign In"
                                     : "Create an account"}
                             </button>
 

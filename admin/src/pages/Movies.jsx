@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Star, Save, X } from "lucide-react";
+import { Plus, Star, Save, Film, X } from "lucide-react";
 
 import Topbar from "../components/Topbar";
 import MovieSearch from "../components/MovieSearch";
@@ -289,25 +289,34 @@ const featuredMovies = movies
 const featuredCount = featuredMovies.length;
 
 return (
-  <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-crown-ink p-3 text-white sm:p-5 lg:p-8">
+  <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-[#0d0907] p-3 text-white sm:p-5 lg:p-8">
     <Topbar setIsOpen={setIsOpen} />
 
     <section className="mt-5 min-w-0 space-y-6 sm:mt-6">
       {/* Page heading */}
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-4 border-b border-[#3d2f24]/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="font-display text-4xl font-extrabold leading-none sm:text-5xl">
-            Movies
+          <h2 className="flex items-center gap-2 text-xl font-bold sm:text-2xl lg:text-3xl">
+            <Film
+              className="shrink-0 text-[#f5b81c]"
+              size={26}
+            />
+            <span>Movies Management</span>
           </h2>
+
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
+            Manage your streaming library collection and homepage
+            featured slides.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={handleAddMovie}
-          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-crown-coral px-5 py-3 text-sm font-semibold text-crown-ink transition hover:bg-crown-coral-hi sm:w-auto"
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#f5b81c] px-5 py-3 text-sm font-semibold text-crown-ink shadow-lg shadow-[#f5b81c]/20 transition hover:bg-[#e0a10f] sm:w-auto"
         >
           <Plus size={18} />
-          Add movie
+          Add Movie
         </button>
       </div>
 
@@ -324,7 +333,7 @@ return (
       {success && (
         <div
           role="status"
-          className="break-words rounded-lg border border-crown-ice/30 bg-crown-ice/10 p-3 text-sm text-crown-ice sm:p-4"
+          className="break-words rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-300 sm:p-4"
         >
           {success}
         </div>
@@ -332,7 +341,7 @@ return (
 
       {/* Add and edit form */}
       {showForm && (
-        <div className="min-w-0 rounded-md border border-crown-line bg-crown-surface p-3 sm:p-6">
+        <div className="min-w-0 rounded-xl border border-[#3d2f24] bg-[#1d160f] p-3 shadow-2xl sm:p-6">
           <MovieForm
             movie={editingMovie}
             onCancel={handleCancelForm}
@@ -343,34 +352,50 @@ return (
       )}
 
       {/* Homepage Hero Slider Organizer */}
-      <section className="min-w-0 rounded-md border border-crown-line bg-crown-surface p-3 sm:p-5 lg:p-6">
+      <section className="min-w-0 rounded-xl border border-[#3d2f24] bg-[#1d160f] p-3 shadow-xl sm:p-5 lg:p-6">
         <div className="mb-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-white">
-              Featured on the home page
-            </h3>
+            <div className="flex items-center gap-2">
+              <Star
+                size={20}
+                className="shrink-0 fill-yellow-400 text-yellow-400"
+              />
+              <h3 className="text-base font-bold text-white sm:text-lg">
+                Homepage Hero Slider Organizer
+              </h3>
+            </div>
 
-            <p className="mt-1 text-sm text-gray-400">
-              Lower numbers are shown first.
+            <p className="mt-2 text-xs leading-5 text-gray-400">
+              Active slides cycle on the homepage. Change priority
+              order or open a movie's details to manage it.
             </p>
           </div>
 
-          <span
-            className={`text-sm ${featuredCount >= 10 ? "text-red-300" : "text-gray-300"}`}
-          >
-            {featuredCount} of 10 places used
-          </span>
+          <div className="flex w-fit shrink-0 items-center gap-2 rounded-lg border border-[#3d2f24] bg-[#0d0907] px-3.5 py-2">
+            <span className="text-xs font-medium text-gray-400">
+              Slots Used:
+            </span>
+
+            <span
+              className={`text-xs font-bold ${featuredCount >= 10
+                  ? "text-red-400"
+                  : "text-yellow-400"
+                }`}
+            >
+              {featuredCount}/10
+            </span>
+          </div>
         </div>
 
         {featuredMovies.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-crown-line bg-crown-ink/50 p-6 text-center sm:p-8">
+          <div className="rounded-lg border border-dashed border-[#3d2f24] bg-[#0d0907]/50 p-6 text-center sm:p-8">
             <Star
               size={28}
               className="mx-auto mb-2 text-gray-600"
             />
 
             <p className="text-sm font-medium text-gray-300">
-              No featured movies yet.
+              No movies currently pinned to the Hero slider.
             </p>
 
             <p className="mt-1 text-xs text-gray-500">
@@ -382,12 +407,12 @@ return (
             {featuredMovies.map((movie) => (
               <div
                 key={movie._id}
-                className="flex min-w-0 flex-col justify-between rounded-lg border border-crown-line bg-crown-ink p-3 transition hover:border-crown-coral/40"
+                className="flex min-w-0 flex-col justify-between rounded-lg border border-[#3d2f24] bg-[#0d0907] p-3 transition hover:border-[#f5b81c]/40"
               >
                 <div className="min-w-0">
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-crown-coral/20 text-xs font-bold text-crown-coral">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#f5b81c]/20 text-[10px] font-bold text-[#f5b81c]">
                         #{movie.featuredOrder ?? 0}
                       </span>
 
@@ -413,15 +438,15 @@ return (
                     </button>
                   </div>
 
-                  <div className="relative mb-2 aspect-[2/3] w-full overflow-hidden rounded bg-crown-raised">
+                  <div className="relative mb-2 aspect-video w-full overflow-hidden rounded-lg bg-[#2a2018]">
                     <Artwork src={mediaUrl(movie.poster)} title={movie.title} />
                   </div>
                 </div>
 
-                <div className="flex min-w-0 items-center gap-2 border-t border-crown-line/50 pt-2">
+                <div className="flex min-w-0 items-center gap-2 border-t border-[#3d2f24]/50 pt-2">
                   <label
                     htmlFor={`featured-order-${movie._id}`}
-                    className="shrink-0 text-xs text-gray-400"
+                    className="shrink-0 text-[10px] text-gray-400"
                   >
                     Order:
                   </label>
@@ -438,7 +463,7 @@ return (
                     onChange={(e) =>
                       handleOrderChange(movie._id, e.target.value)
                     }
-                    className="w-14 min-w-0 rounded border border-crown-line bg-crown-surface px-1.5 py-1.5 text-center text-xs text-white outline-none focus:border-crown-coral disabled:opacity-50"
+                    className="w-14 min-w-0 rounded border border-[#3d2f24] bg-[#1d160f] px-1.5 py-1.5 text-center text-xs text-white outline-none focus:border-[#f5b81c] disabled:opacity-50"
                   />
 
                   <button
@@ -448,7 +473,7 @@ return (
                       deletingMovieId === movie._id
                     }
                     onClick={() => handleSaveOrder(movie)}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded bg-crown-surface py-1.5 text-xs font-medium text-gray-300 transition hover:bg-crown-line hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded bg-[#1d160f] py-1.5 text-[10px] font-medium text-gray-300 transition hover:bg-[#f5b81c] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Save size={11} />
 
@@ -469,9 +494,13 @@ return (
       <section className="min-w-0 space-y-4 pt-2">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-lg font-bold">
-              All movies ({movies.length})
+            <h3 className="text-lg font-bold sm:text-xl">
+              Movie Library
             </h3>
+
+            <p className="mt-1 text-xs text-gray-400">
+              View, edit, or delete movies in your collection.
+            </p>
           </div>
 
           <div className="w-full min-w-0 sm:max-w-xs">
@@ -482,7 +511,7 @@ return (
           </div>
         </div>
 
-        <div className="min-w-0 overflow-hidden rounded-md border border-crown-line bg-crown-surface">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#3d2f24] bg-[#1d160f] shadow-xl">
           {loading ? (
             <div className="p-8 text-center text-sm text-gray-400">
               Loading movies...

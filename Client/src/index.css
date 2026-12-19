@@ -1,49 +1,54 @@
-@import url("https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&family=Sofia+Sans+Extra+Condensed:wght@600..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 /*
-  CrownMovie theme: midnight blue and coral.
-  Headings use an extra-condensed face, like the billing block on a film poster.
-  `gray-*`, `sky-*` and `cyan-*` are remapped here so older classes follow the
-  brand too. Use the `crown-*` colours in new code.
+  CrownMovie theme.
+  The app's components use Tailwind's `sky-*` scale for the accent colour and
+  `gray-*` for secondary text, so those scales are remapped here to the brand
+  gold and warm neutrals. Brand-specific colours are available as `crown-*`.
 */
 @theme {
-  --font-sans: "Sofia Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
 
-  --color-crown-ink: #0e1830;
-  --color-crown-night: #0a1226;
-  --color-crown-surface: #17233f;
-  --color-crown-raised: #213055;
-  --color-crown-line: #33446f;
-  --color-crown-coral: #ff7a66;
-  --color-crown-coral-hi: #ff9686;
-  --color-crown-coral-lo: #e8604c;
-  --color-crown-ice: #9fd0f5;
-  --color-crown-cream: #eef2fa;
-  --color-crown-muted: #a9b6d1;
+  /* Accent: crown gold */
+  --color-sky-50: #fff8e6;
+  --color-sky-100: #ffefc2;
+  --color-sky-200: #ffe08a;
+  --color-sky-300: #ffd04f;
+  --color-sky-400: #f8bd2a;
+  --color-sky-500: #f0a818;
+  --color-sky-600: #d18a0c;
+  --color-sky-700: #a8680d;
+  --color-sky-800: #7d4c10;
+  --color-sky-900: #5c3810;
+  --color-sky-950: #33200a;
 
-  --color-gray-100: #eef2fa;
-  --color-gray-200: #dde4f2;
-  --color-gray-300: #c6d0e4;
-  --color-gray-400: #a9b6d1;
-  --color-gray-500: #8795b5;
-  --color-gray-600: #64739a;
-  --color-gray-700: #33446f;
-  --color-gray-800: #213055;
-  --color-gray-900: #17233f;
+  /* Secondary text: warm neutrals */
+  --color-gray-100: #f7efe6;
+  --color-gray-200: #efe4d8;
+  --color-gray-300: #dccdbd;
+  --color-gray-400: #b9a898;
+  --color-gray-500: #918172;
+  --color-gray-600: #6b5d51;
+  --color-gray-700: #4b3f36;
+  --color-gray-800: #2f2721;
+  --color-gray-900: #1f1915;
 
-  --color-sky-200: #ffc4ba;
-  --color-sky-300: #ff9686;
-  --color-sky-400: #ff8a78;
-  --color-sky-500: #ff7a66;
-  --color-sky-600: #ff7a66;
-
-  --color-cyan-200: #ffc4ba;
-  --color-cyan-300: #ff9686;
-  --color-cyan-400: #ff8a78;
-  --color-cyan-500: #ff7a66;
-  --color-cyan-600: #e8604c;
+  /* Brand palette */
+  --color-crown-ink: #0d0907;
+  --color-crown-night: #151009;
+  --color-crown-surface: #1d160f;
+  --color-crown-raised: #2a2018;
+  --color-crown-line: #3d2f24;
+  --color-crown-gold: #f5b81c;
+  --color-crown-gold-hi: #ffcd4d;
+  --color-crown-clay: #e0603e;
+  --color-crown-leaf: #2f9e6b;
+  --color-crown-plum: #7b2d5c;
+  --color-crown-cream: #fbf3e6;
+  --color-crown-muted: #b9a898;
 }
 
 :root {
@@ -54,11 +59,23 @@
   -webkit-font-smoothing: antialiased;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: var(--color-crown-ink);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(245 184 28 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgb(224 96 62 / 0.06), transparent 60%),
+    var(--color-crown-ink);
+  background-attachment: fixed;
 }
 
 button,
@@ -66,46 +83,44 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:not(:disabled) {
-  cursor: pointer;
-}
-
 ::selection {
-  background: var(--color-crown-coral);
-  color: var(--color-crown-ink);
+  background: rgb(245 184 28 / 0.35);
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-crown-coral);
+  outline: 2px solid var(--color-crown-gold);
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Kente-inspired woven stripe used as a brand accent line. */
+@utility kente-stripe {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-crown-gold) 0 18px,
+    var(--color-crown-ink) 18px 22px,
+    var(--color-crown-clay) 22px 34px,
+    var(--color-crown-ink) 34px 38px,
+    var(--color-crown-leaf) 38px 50px,
+    var(--color-crown-ink) 50px 54px,
+    var(--color-crown-gold) 54px 60px,
+    var(--color-crown-plum) 60px 72px,
+    var(--color-crown-ink) 72px 76px
+  );
 }
 
-/* Home page slider: the new movie pushes the old one out sideways. */
-.hero-slide-in {
-  animation: hero-slide-in 600ms cubic-bezier(0.4, 0, 0.1, 1) both;
+/* Adire-inspired dotted pattern for artwork placeholders. */
+@utility adire-pattern {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgb(255 255 255 / 0.1) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 75% 75%, rgb(255 255 255 / 0.07) 0 3px, transparent 3.5px),
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 14px);
+  background-size: 28px 28px, 28px 28px, auto;
 }
 
-.hero-slide-out {
-  animation: hero-slide-out 600ms cubic-bezier(0.4, 0, 0.1, 1) both;
-}
-
-@keyframes hero-slide-in {
-  from {
-    transform: translateX(calc(var(--hero-direction) * 100%));
-  }
-}
-
-@keyframes hero-slide-out {
-  to {
-    transform: translateX(calc(var(--hero-direction) * -100%));
-  }
+@utility text-gold-gradient {
+  background: linear-gradient(100deg, #ffe08a 0%, #f5b81c 45%, #e0603e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

@@ -133,7 +133,7 @@ function Home() {
     };
 
     return (
-        <div className="min-h-screen overflow-x-hidden bg-crown-ink text-white">
+        <div className="min-h-screen overflow-x-hidden bg-[#0d0907] text-white">
 
             <main>
                 {/* HERO */}
@@ -146,7 +146,7 @@ function Home() {
 
                 {/* MOVIE ROWS */}
 
-                <div className="mx-auto max-w-[1600px] py-8">
+                <div className="mx-auto max-w-[1600px] py-4">
 
                     {/* LOADING */}
 
@@ -159,7 +159,7 @@ function Home() {
                     {/* ERROR */}
 
                     {!loading && error && (
-                        <div className="px-4 py-10 text-center text-red-300">
+                        <div className="px-4 py-10 text-center text-red-400">
                             {error}
                         </div>
                     )}
@@ -176,7 +176,7 @@ function Home() {
 
                     {!loading && movies.length > 0 && (
                         <MovieRow
-                            title="All movies"
+                            title="All Movies"
                             movies={movies}
                         />
                     )}

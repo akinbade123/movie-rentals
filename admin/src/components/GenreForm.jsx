@@ -104,10 +104,10 @@ function GenreForm({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-lg border border-crown-line bg-crown-surface"
+        className="w-full max-w-lg rounded-lg border border-[#3d2f24] bg-[#1d160f] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-crown-line px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4 border-b border-[#3d2f24] px-5 py-4 sm:px-6">
           <div>
             <h2 className="text-lg font-semibold text-white">
               {isEditing ? "Edit Genre" : "Add Genre"}
@@ -124,7 +124,7 @@ function GenreForm({
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 transition hover:bg-crown-raised hover:text-white disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 transition hover:bg-[#2a2018] hover:text-white disabled:opacity-50"
             aria-label="Close"
           >
             <X size={20} />
@@ -164,7 +164,7 @@ function GenreForm({
                 minLength={3}
                 maxLength={100}
                 disabled={isSubmitting}
-                className="h-11 w-full rounded-md border border-crown-line bg-crown-raised px-4 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-crown-coral disabled:opacity-60"
+                className="h-11 w-full rounded-md border border-[#3d2f24] bg-[#2a2018] px-4 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#f5b81c] disabled:opacity-60"
               />
             </div>
 
@@ -189,7 +189,7 @@ function GenreForm({
                 maxLength={500}
                 placeholder="Enter genre description"
                 disabled={isSubmitting}
-                className="w-full resize-none rounded-md border border-crown-line bg-crown-raised px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-crown-coral disabled:opacity-60"
+                className="w-full resize-none rounded-md border border-[#3d2f24] bg-[#2a2018] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#f5b81c] disabled:opacity-60"
               />
 
               <p className="mt-1 text-right text-xs text-gray-500">
@@ -199,12 +199,12 @@ function GenreForm({
           </div>
 
           {/* Footer */}
-          <div className="flex flex-col-reverse gap-3 border-t border-crown-line px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <div className="flex flex-col-reverse gap-3 border-t border-[#3d2f24] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
             <button
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="w-full rounded-md border border-crown-line px-5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-crown-raised hover:text-white disabled:opacity-50 sm:w-auto"
+              className="w-full rounded-md border border-[#3d2f24] px-5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-[#2a2018] hover:text-white disabled:opacity-50 sm:w-auto"
             >
               Cancel
             </button>
@@ -212,7 +212,7 @@ function GenreForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-md bg-crown-coral px-5 py-2.5 text-sm font-medium text-crown-ink transition hover:bg-crown-coral-hi disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="w-full rounded-md bg-[#f5b81c] px-5 py-2.5 text-sm font-medium text-crown-ink transition hover:bg-[#e0a10f] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {isSubmitting
                 ? "Saving..."

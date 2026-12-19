@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 
 import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Play,
   Plus,
+  Info,
   Volume2,
   VolumeX,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  Play,
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
@@ -16,28 +17,6 @@ import { getFeaturedMovies } from "../services/api";
 import { API_ORIGIN } from "../config";
 import { BRAND } from "../brand";
 import Artwork from "./brand/Artwork";
-
-// Slider timing: milliseconds, except the trailer limit in seconds.
-const PICTURE_TIME = 3000;
-const SLIDE_TIME = 8000;
-const AFTER_TRAILER_TIME = 800;
-const TRAILER_LIMIT = 30;
-// Skip a trailer that still hasn't started after this long.
-const TRAILER_WAIT = 10000;
-
-const FIRST_SLIDE = { index: 0, previous: null, direction: 1, phase: "picture" };
-
-const HERO_SIZE =
-  "mt-12 h-[min(150vw,78svh)] min-h-[520px] w-full sm:mt-14 md:h-[clamp(480px,44vw,760px)] lg:mt-16";
-
-const roundButton =
-  "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-crown-line/80 text-white hover:bg-white hover:text-crown-ink";
-
-const arrowButton =
-  "absolute inset-y-0 z-10 hidden w-16 items-center justify-center text-white/60 hover:text-white focus-visible:-outline-offset-4 md:flex";
-
-const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const getMediaUrl = (path) => {
   if (!path || typeof path !== "string") return "";
@@ -49,13 +28,12 @@ const getMediaUrl = (path) => {
   return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-// Wide artwork suits the slider best; the poster is the stand-in.
-const getHeroImage = (movie) =>
+const getMoviePoster = (movie) =>
   getMediaUrl(
-    movie.backdrop ||
-    movie.banner ||
-    movie.heroImage ||
     movie.poster ||
+    movie.backdrop ||
+    movie.heroImage ||
+    movie.banner ||
     movie.image
   );
 
@@ -69,7 +47,7 @@ const getGenreNames = (movie) => {
         typeof genre === "string" ? genre : genre?.name || ""
       )
       .filter(Boolean)
-      .join(", ");
+      .join(" • ");
   }
 
   if (typeof movie.genre === "string") return movie.genre;
@@ -86,24 +64,19 @@ function Hero({
   const navigate = useNavigate();
 
   const [movies, setMovies] = useState([]);
-  // phase goes picture -> trailer -> finished, then the next movie slides in.
-  const [slide, setSlide] = useState(FIRST_SLIDE);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
+  const [showTrailer, setShowTrailer] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [isVisible, setIsVisible] = useState(true);
-  const [isHeld, setIsHeld] = useState(false);
-  // Index of the slide whose trailer has really started playing.
-  const [playingSlide, setPlayingSlide] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
 
   const [localWatchlistOverrides, setLocalWatchlistOverrides] =
     useState({});
 
-  const sectionRef = useRef(null);
   const videoRef = useRef(null);
-  const touchStartRef = useRef(null);
 
   // Load featured movies selected by the admin.
   useEffect(() => {
@@ -129,7 +102,7 @@ function Hero({
         if (cancelled) return;
 
         setMovies(featuredMovies);
-        setSlide(FIRST_SLIDE);
+        setCurrentSlide(0);
 
         if (featuredMovies.length === 0) {
           setLoadError(
@@ -160,8 +133,8 @@ function Hero({
     };
   }, [retryCount]);
 
-  const { index: currentSlide, phase } = slide;
   const movie = movies[currentSlide] || null;
+  const posterSrc = movie ? getMoviePoster(movie) : "";
   const trailerSrc = movie ? getMovieTrailer(movie) : "";
 
   const movieKey = movie
@@ -217,151 +190,81 @@ function Hero({
     }
   };
 
-  // Load every slide's picture early so sliding never shows a blank frame.
+  // Display the poster first, then show the trailer after four seconds.
   useEffect(() => {
-    movies.forEach((item) => {
-      const src = getHeroImage(item);
-      if (src) new Image().src = src;
-    });
-  }, [movies]);
+    setShowTrailer(false);
+    setShowDetails(false);
+    setMuted(true);
 
-  const goToSlide = useCallback(
-    (index, direction) => {
-      setSlide((current) => {
-        const next = (index + movies.length) % movies.length;
-        if (movies.length < 2 || next === current.index) return current;
+    if (!movie || !trailerSrc) return undefined;
 
-        return {
-          index: next,
-          previous: current.index,
-          direction,
-          phase: "picture",
-        };
-      });
-      setPlayingSlide(null);
-    },
-    [movies.length]
-  );
+    const timer = window.setTimeout(() => {
+      setShowTrailer(true);
+    }, 4000);
 
-  const goNext = useCallback(
-    () => goToSlide(currentSlide + 1, 1),
-    [goToSlide, currentSlide]
-  );
-
-  const goPrevious = () => goToSlide(currentSlide - 1, -1);
-
-  const setPhase = useCallback((phase) => {
-    setSlide((current) => ({ ...current, phase }));
-  }, []);
-
-  // Pause everything while the slider is scrolled away or the tab is hidden.
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return undefined;
-
-    let inView = true;
-    const update = () => setIsVisible(inView && !document.hidden);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        update();
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(section);
-    document.addEventListener("visibilitychange", update);
-
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, [movies.length]);
-
-  // Picture first, then the trailer, then the next movie.
-  useEffect(() => {
-    if (!isVisible || phase === "trailer" || prefersReducedMotion()) {
-      return undefined;
-    }
-
-    if (phase === "picture" && trailerSrc) {
-      const timer = window.setTimeout(() => setPhase("trailer"), PICTURE_TIME);
-      return () => window.clearTimeout(timer);
-    }
-
-    // Don't move on while someone is reading or using the buttons.
-    if (isHeld || movies.length < 2) return undefined;
-
-    const timer = window.setTimeout(
-      goNext,
-      phase === "finished" ? AFTER_TRAILER_TIME : SLIDE_TIME
-    );
     return () => window.clearTimeout(timer);
-  }, [isVisible, isHeld, phase, trailerSrc, movies.length, goNext, setPhase]);
+  }, [currentSlide, movies, trailerSrc]);
 
-  // Move on if the trailer is too slow to start.
-  useEffect(() => {
-    if (!isVisible || phase !== "trailer" || playingSlide === currentSlide) {
-      return undefined;
-    }
-
-    const timer = window.setTimeout(() => setPhase("finished"), TRAILER_WAIT);
-    return () => window.clearTimeout(timer);
-  }, [isVisible, phase, playingSlide, currentSlide, setPhase]);
-
-  // Play the trailer while it is showing.
+  // Play the trailer when it becomes visible.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || phase !== "trailer" || !isVisible) return undefined;
+
+    if (!showTrailer || !video || !trailerSrc) {
+      return undefined;
+    }
 
     let active = true;
 
-    video.play().catch(() => {
-      if (!active) return;
+    async function playVideo() {
+      try {
+        video.muted = true;
+        video.currentTime = 0;
+        await video.play();
+      } catch {
+        if (active) {
+          setShowTrailer(false);
+        }
+      }
+    }
 
-      // Browsers can refuse sound, so try again silently before giving up.
-      video.muted = true;
-      setMuted(true);
-      video.play().catch(() => {
-        if (active) setPhase("finished");
-      });
-    });
+    playVideo();
 
     return () => {
       active = false;
       video.pause();
     };
-  }, [phase, currentSlide, isVisible, setPhase]);
+  }, [showTrailer, currentSlide, trailerSrc]);
 
-  const handleTrailerTimeUpdate = (event) => {
-    if (event.currentTarget.currentTime >= TRAILER_LIMIT) setPhase("finished");
+  // Stop the trailer after 30 seconds.
+  const handleTrailerTimeUpdate = () => {
+    const video = videoRef.current;
+
+    if (video && video.currentTime >= 30) {
+      video.pause();
+      video.currentTime = 0;
+      setShowTrailer(false);
+    }
   };
 
-  const handleKeyDown = (event) => {
-    if (event.key === "ArrowRight") goNext();
-    if (event.key === "ArrowLeft") goPrevious();
+  const handleTrailerEnded = () => {
+    const video = videoRef.current;
+
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+
+    setShowTrailer(false);
   };
 
-  const handleTouchStart = (event) => {
-    touchStartRef.current = {
-      x: event.touches[0].clientX,
-      y: event.touches[0].clientY,
-    };
+  const handleTrailerError = () => {
+    setShowTrailer(false);
   };
 
-  const handleTouchEnd = (event) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start) return;
+  const goToSlide = (index) => {
+    if (movies.length < 2) return;
 
-    const x = event.changedTouches[0].clientX - start.x;
-    const y = event.changedTouches[0].clientY - start.y;
-
-    // Only a clear sideways swipe changes the movie.
-    if (Math.abs(x) < 50 || Math.abs(x) < Math.abs(y)) return;
-    if (x < 0) goNext();
-    else goPrevious();
+    setCurrentSlide((index + movies.length) % movies.length);
   };
 
   const handleWatchlistClick = async () => {
@@ -383,225 +286,359 @@ function Hero({
     }));
   };
 
+  const handleDetailsClick = () => {
+    if (!movie) return;
+
+    if (typeof onOpenDetails === "function") {
+      onOpenDetails(movie);
+      return;
+    }
+
+    setShowDetails((current) => !current);
+  };
+
   if (isLoading) {
     return (
       <section
         aria-label="Loading featured movies"
-        className={`${HERO_SIZE} animate-pulse bg-crown-surface`}
+        className="mt-[51px] h-[360px] w-full animate-pulse sm:mt-9 bg-[#0d0907] sm:h-[470px] md:h-[500px] lg:h-[540px]"
       />
     );
   }
 
   if (!movie) {
     return (
-      <section className="mx-auto mt-12 w-full max-w-[1600px] px-4 pt-12 sm:mt-14 sm:px-6 lg:mt-16 lg:px-12">
-        <h1 className="font-display text-5xl font-extrabold leading-none">
-          No featured movies right now
-        </h1>
+      <section className="mt-[51px] flex min-h-[360px] sm:mt-9 w-full items-center justify-center bg-[#0d0907] px-6 text-center text-white">
+        <div className="max-w-lg">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-sky-400">
+            CrownMovie
+          </p>
 
-        <p className="mt-3 max-w-lg leading-7 text-crown-muted">
-          {loadError || "No featured movies available."}
-        </p>
+          <h2 className="text-2xl font-bold">
+            Featured movies
+          </h2>
 
-        <button
-          type="button"
-          onClick={() => setRetryCount((count) => count + 1)}
-          className="mt-5 rounded-md bg-crown-coral px-5 py-3 font-bold text-crown-ink hover:bg-crown-coral-hi"
-        >
-          Try again
-        </button>
+          <p className="mt-3 text-sm leading-6 text-gray-400">
+            {loadError || "No featured movies available."}
+          </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              setRetryCount((count) => count + 1)
+            }
+            className="mt-5 rounded-md bg-sky-500 px-5 py-2.5 font-semibold transition hover:bg-sky-400"
+          >
+            Try again
+          </button>
+        </div>
       </section>
     );
   }
 
-  const isTrailerShowing = phase === "trailer" && playingSlide === currentSlide;
+  const year =
+    movie.releaseYear ||
+    (movie.releaseDate
+      ? new Date(movie.releaseDate).getFullYear()
+      : null);
 
-  const renderSlide = (index) => {
-    const item = movies[index];
-    const isActive = index === currentSlide;
-    const isSliding = slide.previous !== null;
-    const hasWideImage = Boolean(item.backdrop);
-    const year =
-      item.releaseYear ||
-      (item.releaseDate ? new Date(item.releaseDate).getFullYear() : null);
-    const rating = Number(item.rating);
-    const genres = getGenreNames(item);
-
-    return (
-      <div
-        key={item._id || item.id || item.title}
-        inert={!isActive}
-        onAnimationEnd={(event) => {
-          // Ignore animations that bubble up from inside the slide.
-          if (isActive && event.target === event.currentTarget) {
-            setSlide((current) => ({ ...current, previous: null }));
-          }
-        }}
-        style={{ "--hero-direction": slide.direction }}
-        className={`absolute inset-0 ${isSliding ? (isActive ? "hero-slide-in" : "hero-slide-out") : ""}`}
-      >
-        {/* Posters are tall, so on wide screens they fill the right side only. */}
-        <div
-          className={`absolute inset-y-0 right-0 w-full ${hasWideImage ? "" : "md:w-[62%] md:mask-l-from-45% md:mask-l-to-94%"}`}
-        >
-          <Artwork
-            src={getHeroImage(item)}
-            title={item.title}
-            alt=""
-            showTitle={false}
-            loading="eager"
-            imgClassName={`h-full w-full object-cover ${hasWideImage ? "object-center" : "object-[50%_35%]"}`}
-          />
-        </div>
-
-        {isActive && trailerSrc && (
-          <video
-            ref={videoRef}
-            src={trailerSrc}
-            muted={muted}
-            playsInline
-            preload="auto"
-            onPlaying={() => setPlayingSlide(index)}
-            onTimeUpdate={handleTrailerTimeUpdate}
-            onEnded={() => setPhase("finished")}
-            onError={() => setPhase("finished")}
-            className={`absolute inset-0 h-full w-full bg-crown-ink object-cover transition-opacity duration-700 ${isTrailerShowing ? "opacity-100" : "opacity-0"}`}
-          />
-        )}
-
-        {/* Shading that keeps the text readable over any picture or trailer */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-crown-ink from-5% via-crown-ink/55 via-35% to-transparent to-65% md:block" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-crown-ink from-10% via-crown-ink/75 via-45% to-transparent md:h-2/5 md:via-crown-ink/40" />
-
-        <div className="absolute inset-0 mx-auto flex w-full max-w-[1800px] flex-col justify-end px-4 pb-12 sm:px-6 md:justify-center md:pb-8 lg:px-20">
-          <div
-            className="max-w-xl"
-            onMouseEnter={() => setIsHeld(true)}
-            onMouseLeave={() => setIsHeld(false)}
-          >
-            <h1 className="line-clamp-3 break-words pb-1 font-display text-6xl font-extrabold leading-[0.88] text-white sm:text-7xl lg:text-8xl">
-              {item.title}
-            </h1>
-
-            <p className="mt-3 flex items-center gap-2 font-semibold text-white">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-crown-coral text-crown-ink">
-                <Check size={14} strokeWidth={3.5} />
-              </span>
-              Included with {BRAND.planName}
-            </p>
-
-            <div className="mt-5 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleWatchWithPrime}
-                className="inline-flex min-h-14 items-center gap-3 rounded-md bg-crown-coral px-7 text-lg font-bold text-crown-ink hover:bg-crown-coral-hi"
-              >
-                <Play size={20} fill="currentColor" />
-                Watch now
-              </button>
-
-              <button
-                type="button"
-                onClick={handleWatchlistClick}
-                aria-label={isActive && isMovieSavedToWatchlist ? "Remove from My List" : "Add to My List"}
-                title={isActive && isMovieSavedToWatchlist ? "Remove from My List" : "Add to My List"}
-                className={roundButton}
-              >
-                {isActive && isMovieSavedToWatchlist ? <Check size={24} /> : <Plus size={26} />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenDetails?.(item)}
-                aria-label={`More about ${item.title}`}
-                title="Details"
-                className={roundButton}
-              >
-                <Info size={24} />
-              </button>
-            </div>
-
-            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-gray-200">
-              {year && <span>{year}</span>}
-              {item.duration && <span>{item.duration} min</span>}
-              {rating > 0 && <span>{rating.toFixed(1)} out of 10</span>}
-              {genres && <span className="hidden sm:inline">{genres}</span>}
-            </p>
-
-            {item.description && (
-              <p className="mt-2 line-clamp-2 max-w-[50ch] text-lg leading-7 text-gray-100">
-                {item.description}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const genres = getGenreNames(movie);
+  const rating = movie.rating;
+  const duration = movie.duration;
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Featured movies"
-      aria-roledescription="carousel"
-      onKeyDown={handleKeyDown}
-      onFocus={(event) => setIsHeld(event.target.matches(":focus-visible"))}
-      onBlur={() => setIsHeld(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className={`${HERO_SIZE} group/hero relative touch-pan-y overflow-hidden bg-crown-ink text-white`}
+      className="relative mt-[51px] h-[360px] sm:mt-9 w-full overflow-hidden bg-[#0d0907] text-white sm:h-[470px] md:h-[500px] lg:h-[540px]"
     >
-      {slide.previous !== null && renderSlide(slide.previous)}
-      {renderSlide(currentSlide)}
+      {/* Full-width poster image */}
+      <div
+        className={`absolute inset-0 h-full w-full overflow-hidden bg-[#0d0907] transition-opacity duration-700 ${showTrailer ? "opacity-0" : "opacity-100"}`}
+      >
+        <Artwork
+          key={movie._id || movie.id || posterSrc}
+          src={posterSrc}
+          title={movie.title}
+          alt={`${movie.title} poster`}
+          showTitle={false}
+          loading="eager"
+          imgClassName="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </div>
 
+      {/* Trailer video */}
+      {trailerSrc && (
+        <video
+          ref={videoRef}
+          key={`${movie._id || movie.id || movie.title}-trailer`}
+          src={trailerSrc}
+          muted={muted}
+          playsInline
+          preload="metadata"
+          onTimeUpdate={handleTrailerTimeUpdate}
+          onEnded={handleTrailerEnded}
+          onError={handleTrailerError}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${showTrailer
+              ? "opacity-100"
+              : "pointer-events-none opacity-0"
+            }`}
+        />
+      )}
+
+      {/* Dark cinematic overlays */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0d0907] via-[#0d0907]/65 to-transparent" />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-[#0d0907] via-[#0d0907]/40 to-transparent" />
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent" />
+
+      {/* Trailer sound control */}
+      {trailerSrc && showTrailer && (
+        <button
+          type="button"
+          onClick={() => {
+            const nextMuted = !muted;
+            setMuted(nextMuted);
+
+            if (videoRef.current) {
+              videoRef.current.muted = nextMuted;
+            }
+          }}
+          aria-label={muted ? "Unmute trailer" : "Mute trailer"}
+          className="absolute right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 backdrop-blur-md transition hover:bg-white/20 sm:right-8 sm:top-8 sm:h-12 sm:w-12"
+        >
+          {muted ? (
+            <VolumeX size={18} />
+          ) : (
+            <Volume2 size={18} />
+          )}
+        </button>
+      )}
+
+      {/* Previous and next featured movies */}
       {movies.length > 1 && (
         <>
           <button
             type="button"
-            onClick={goPrevious}
+            onClick={() => goToSlide(currentSlide - 1)}
             aria-label="Previous movie"
-            className={`${arrowButton} left-0`}
+            className="absolute left-1 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center transition hover:scale-110 sm:left-3 sm:h-11 sm:w-11"
           >
-            <ChevronLeft size={40} />
+            <ChevronLeft size={28} />
           </button>
 
           <button
             type="button"
-            onClick={goNext}
+            onClick={() => goToSlide(currentSlide + 1)}
             aria-label="Next movie"
-            className={`${arrowButton} right-0`}
+            className="absolute right-1 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center transition hover:scale-110 sm:right-3 sm:h-11 sm:w-11"
           >
-            <ChevronRight size={40} />
+            <ChevronRight size={28} />
           </button>
-
-          <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2">
-            {movies.map((item, index) => (
-              <button
-                key={item._id || item.id || index}
-                type="button"
-                onClick={() => goToSlide(index, index > currentSlide ? 1 : -1)}
-                aria-label={`Show ${item.title}`}
-                aria-current={index === currentSlide ? "true" : undefined}
-                className="flex h-6 w-5 items-center justify-center"
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${index === currentSlide ? "bg-white" : "bg-white/40"}`}
-                />
-              </button>
-            ))}
-          </div>
         </>
       )}
 
-      {isTrailerShowing && (
-        <button
-          type="button"
-          onClick={() => setMuted((current) => !current)}
-          aria-label={muted ? "Turn trailer sound on" : "Turn trailer sound off"}
-          className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/50 bg-crown-ink/60 text-white hover:border-white hover:bg-crown-ink md:bottom-12 md:right-20 md:top-auto"
-        >
-          {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
-        </button>
+      {/* Mobile movie information */}
+      <div className="absolute inset-0 z-20 flex flex-col justify-between p-4 sm:hidden">
+        <div className="flex items-center justify-between">
+          {movie.director ? (
+            <span className="max-w-[65%] truncate text-[10px] font-semibold uppercase tracking-widest text-gray-300">
+              {movie.director}
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {trailerSrc && showTrailer && (
+            <span className="rounded bg-black/50 px-2 py-1 text-[9px] text-white/80">
+              Preview
+            </span>
+          )}
+        </div>
+
+        <div className="mb-5 max-w-[78%]">
+          <h1 className="break-words font-serif text-2xl font-black uppercase leading-tight tracking-wider text-white drop-shadow-lg">
+            {movie.title}
+          </h1>
+
+          <div className="mt-2">
+            <button
+              type="button"
+              onClick={handleWatchWithPrime}
+              className="inline-flex items-center gap-2 rounded-full bg-crown-gold px-4 py-2 text-xs font-bold text-crown-ink shadow-lg shadow-crown-gold/25 transition active:scale-95"
+            >
+              <Play size={13} fill="currentColor" />
+              <span>Watch now</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-3 right-3 z-30">
+          <span className="rounded border border-white/20 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+            {movie.rating && Number(movie.rating) < 6
+              ? "16+"
+              : "18+"}
+          </span>
+        </div>
+      </div>
+
+      {/* Desktop and tablet movie information */}
+      <div className="absolute inset-y-0 left-0 z-20 hidden w-full max-w-3xl flex-col justify-center px-7 pb-5 pt-12 sm:flex sm:px-12 sm:pt-14 md:px-14 lg:px-16 xl:px-20">
+        <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#f5b81c]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f5b81c]" />
+          Featured on CrownMovie
+        </p>
+
+        <h1 className="max-w-2xl break-words font-serif text-5xl font-bold leading-[0.98] tracking-tight text-[#fff8e7] drop-shadow-lg md:text-6xl lg:text-7xl">
+          {movie.title}
+        </h1>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-medium text-white/90 sm:mt-4">
+          {year && <span>{year}</span>}
+
+          {year && duration && (
+            <span className="text-white/50">•</span>
+          )}
+
+          {duration && <span>{duration} min</span>}
+
+          {rating !== undefined &&
+            rating !== null &&
+            rating !== "" && (
+              <>
+                <span className="text-white/50">•</span>
+
+                <span className="flex items-center gap-1 text-yellow-400">
+                  <Star size={13} fill="currentColor" />
+                  {Number.isFinite(Number(rating))
+                    ? Number(rating).toFixed(1)
+                    : rating}
+                </span>
+              </>
+            )}
+
+          {genres && (
+            <>
+              <span className="text-white/50">•</span>
+              <span>{genres}</span>
+            </>
+          )}
+        </div>
+
+        <p className="mt-3 line-clamp-2 max-w-lg text-base leading-6 text-white/85 drop-shadow-md sm:mt-4">
+          {movie.description ||
+            "Discover this movie on CrownMovie."}
+        </p>
+
+        {/* Additional movie details */}
+        {showDetails && (
+          <div className="mt-3 max-w-lg rounded-md border border-white/15 bg-black/60 p-3 text-sm text-gray-200 backdrop-blur-md">
+            {movie.director && (
+              <p>
+                <span className="text-gray-400">
+                  Director:{" "}
+                </span>
+                {movie.director}
+              </p>
+            )}
+
+            {movie.language && (
+              <p className="mt-1">
+                <span className="text-gray-400">
+                  Language:{" "}
+                </span>
+                {movie.language}
+              </p>
+            )}
+
+            {movie.description && (
+              <p className="mt-2 leading-5">
+                {movie.description}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Action buttons */}
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-5">
+          <button
+            type="button"
+            onClick={handleWatchWithPrime}
+            className="flex min-h-12 items-center gap-3 rounded-full bg-crown-gold py-2.5 pl-3 pr-6 text-crown-ink shadow-xl shadow-crown-gold/25 transition hover:bg-crown-gold-hi active:scale-[0.98]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-crown-ink/90 text-crown-gold">
+              <Play size={17} fill="currentColor" />
+            </span>
+
+            <span className="text-left">
+              <span className="block text-base font-bold leading-5">
+                Watch now
+              </span>
+
+              <span className="block text-xs font-medium text-crown-ink/75">
+                {BRAND.planName} · {BRAND.planPrice} / {BRAND.planPeriod}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleWatchlistClick}
+            title={
+              isMovieSavedToWatchlist
+                ? "Remove from Watchlist"
+                : "Add to Watchlist"
+            }
+            aria-label={
+              isMovieSavedToWatchlist
+                ? "Remove from watchlist"
+                : "Add to watchlist"
+            }
+            aria-pressed={isMovieSavedToWatchlist}
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black/30 backdrop-blur-md transition hover:border-crown-gold hover:text-crown-gold"
+          >
+            <Plus
+              size={27}
+              className={
+                isMovieSavedToWatchlist
+                  ? "rotate-45 text-sky-300 transition-transform"
+                  : "transition-transform"
+              }
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDetailsClick}
+            title="View movie details"
+            aria-label="View movie details"
+            aria-expanded={showDetails}
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black/30 backdrop-blur-md transition hover:border-crown-gold hover:text-crown-gold"
+          >
+            <Info size={23} />
+          </button>
+        </div>
+      </div>
+
+      {/* Slide indicators */}
+      {movies.length > 1 && (
+        <div className="absolute bottom-2 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-6 sm:gap-2">
+          {movies.map((item, index) => (
+            <button
+              key={item._id || item.id || index}
+              type="button"
+              onClick={() => goToSlide(index)}
+              aria-label={`Go to ${item.title}`}
+              aria-current={
+                currentSlide === index ? "true" : undefined
+              }
+              className={`h-1 rounded-full transition-all duration-300 sm:h-1.5 ${currentSlide === index
+                  ? "w-6 bg-crown-gold"
+                  : "w-1 bg-white/40 hover:bg-white/80 sm:w-1.5"
+                }`}
+            />
+          ))}
+        </div>
       )}
     </section>
   );

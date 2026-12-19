@@ -25,7 +25,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-crown-ink">
+      <div className="min-h-screen bg-[#0d0907]">
         <Sidebar
           isOpen={isOpen}
           setIsOpen={setIsOpen}

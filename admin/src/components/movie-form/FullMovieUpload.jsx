@@ -54,10 +54,10 @@ function FullMovieUpload({
     };
 
     return (
-        <div className="rounded-lg border border-crown-coral/30 bg-crown-ink p-4 sm:p-5 space-y-4">
+        <div className="rounded-lg border border-[#f5b81c]/30 bg-[#0d0907] p-4 sm:p-5 space-y-4">
             <div>
                 <h3 className="text-white font-semibold flex items-center gap-2">
-                    <Film size={18} className="text-crown-coral" />
+                    <Film size={18} className="text-[#f5b81c]" />
                     Full Movie Video
                 </h3>
 
@@ -79,7 +79,7 @@ function FullMovieUpload({
                 type="button"
                 disabled={disabled}
                 onClick={() => inputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-crown-raised border border-crown-line text-gray-300 hover:text-white hover:border-crown-coral disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-gray-300 hover:text-white hover:border-[#f5b81c] disabled:opacity-50 transition"
             >
                 <UploadCloud size={17} />
                 Choose Full Movie
@@ -87,7 +87,7 @@ function FullMovieUpload({
 
             {file && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0 text-sm text-crown-coral-hi">
+                    <div className="flex items-center gap-2 min-w-0 text-sm text-[#ffd04f]">
                         <Film size={16} className="shrink-0" />
                         <span className="truncate">{file.name}</span>
                     </div>
@@ -110,9 +110,9 @@ function FullMovieUpload({
                         <span>{progress}%</span>
                     </div>
 
-                    <div className="w-full h-2 rounded-full bg-crown-line overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#3d2f24] overflow-hidden">
                         <div
-                            className="h-full rounded-full bg-crown-coral transition-all duration-300"
+                            className="h-full rounded-full bg-[#f5b81c] transition-all duration-300"
                             style={{ width: `${progress}%` }}
                         />
                     </div>
@@ -128,7 +128,7 @@ function FullMovieUpload({
             </p>
 
             {!file && (
-                <p className="text-xs text-crown-ice">
+                <p className="text-xs text-yellow-500">
                     You can save the movie details now and upload the full movie later.
                 </p>
             )}

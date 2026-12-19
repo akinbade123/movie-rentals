@@ -50,7 +50,7 @@ function GenreMultiSelect({ genres = [], selectedIds = [], onChange }) {
                 type="button"
                 onClick={() => setIsOpen((current) => !current)}
                 aria-expanded={isOpen}
-                className="w-full min-h-[44px] flex items-center justify-between gap-3 rounded-md bg-crown-ink border border-crown-line px-3 py-2 text-left"
+                className="w-full min-h-[44px] flex items-center justify-between gap-3 rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2 text-left"
             >
                 <div className="flex flex-wrap gap-1.5">
                     {selectedGenres.length === 0 ? (
@@ -61,7 +61,7 @@ function GenreMultiSelect({ genres = [], selectedIds = [], onChange }) {
                         selectedGenres.map((genre) => (
                             <span
                                 key={genre._id}
-                                className="inline-flex items-center gap-1 rounded bg-crown-raised px-2 py-1 text-xs text-crown-coral-hi"
+                                className="inline-flex items-center gap-1 rounded bg-[#3a2a10] px-2 py-1 text-xs text-[#ffd04f]"
                             >
                                 {genre.name}
 
@@ -82,7 +82,7 @@ function GenreMultiSelect({ genres = [], selectedIds = [], onChange }) {
             </button>
 
             {isOpen && (
-                <div className="absolute z-30 left-0 right-0 mt-2 max-h-56 overflow-y-auto rounded-md border border-crown-line bg-crown-surface">
+                <div className="absolute z-30 left-0 right-0 mt-2 max-h-56 overflow-y-auto rounded-md border border-[#3d2f24] bg-[#1d160f] shadow-xl">
                     {genres.length === 0 ? (
                         <p className="p-4 text-sm text-gray-500">
                             No genres available.
@@ -93,7 +93,7 @@ function GenreMultiSelect({ genres = [], selectedIds = [], onChange }) {
                                 key={genre._id}
                                 type="button"
                                 onClick={() => toggleGenre(genre._id)}
-                                className="w-full flex items-center justify-between px-4 py-3 text-sm text-left hover:bg-crown-raised transition"
+                                className="w-full flex items-center justify-between px-4 py-3 text-sm text-left hover:bg-[#2a2018] transition"
                             >
                                 <span className="text-gray-300">
                                     {genre.name}
@@ -102,7 +102,7 @@ function GenreMultiSelect({ genres = [], selectedIds = [], onChange }) {
                                 {selectedIds.includes(genre._id) && (
                                     <Check
                                         size={16}
-                                        className="text-crown-coral"
+                                        className="text-[#f5b81c]"
                                     />
                                 )}
                             </button>

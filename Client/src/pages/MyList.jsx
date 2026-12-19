@@ -30,8 +30,9 @@ function MyList() {
     const saved = (movies || []).filter((movie) => isSaved(movie));
 
     return (
-        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-12 lg:pt-28">
+        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-10 lg:pt-28">
             <PageHeader
+                eyebrow="Your collection"
                 title="My List"
                 subtitle={count ? `${count} saved ${count === 1 ? "movie" : "movies"}` : "Movies you save appear here."}
             />

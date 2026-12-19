@@ -256,7 +256,7 @@ return (
 
         {/* Page Header */}
         <div className="mt-6 mb-6">
-            <h2 className="font-display text-4xl font-extrabold leading-none sm:text-5xl">
+            <h2 className="text-2xl sm:text-3xl font-bold">
                 Users
             </h2>
 
@@ -268,7 +268,7 @@ return (
         {/* Search Users */}
         <form
             onSubmit={handleSearch}
-            className="bg-crown-surface border border-crown-line rounded-lg p-4 sm:p-5 mb-4"
+            className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-4 sm:p-5 mb-4"
         >
             <div className="mb-3">
                 <h3 className="text-sm font-medium text-white">
@@ -292,13 +292,13 @@ return (
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search by name or email..."
-                        className="w-full h-11 bg-crown-raised border border-crown-line rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral transition"
+                        className="w-full h-11 bg-[#2a2018] border border-[#3d2f24] rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] transition"
                     />
                 </div>
 
                 <button
                     type="submit"
-                    className="w-full sm:w-auto h-11 px-5 rounded-md bg-crown-coral hover:bg-crown-coral-hi text-crown-ink text-sm font-medium transition"
+                    className="w-full sm:w-auto h-11 px-5 rounded-md bg-[#f5b81c] hover:bg-[#e0a10f] text-crown-ink text-sm font-medium transition"
                 >
                     Search
                 </button>
@@ -307,7 +307,7 @@ return (
                     <button
                         type="button"
                         onClick={handleClearSearch}
-                        className="w-full sm:w-auto h-11 px-5 rounded-md border border-crown-line text-gray-300 hover:bg-crown-raised hover:text-white text-sm font-medium transition"
+                        className="w-full sm:w-auto h-11 px-5 rounded-md border border-[#3d2f24] text-gray-300 hover:bg-[#2a2018] hover:text-white text-sm font-medium transition"
                     >
                         Clear
                     </button>
@@ -324,7 +324,7 @@ return (
         {/* Find User By ID */}
         <form
             onSubmit={handleFindUserById}
-            className="bg-crown-surface border border-crown-line rounded-lg p-4 sm:p-5 mb-6"
+            className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-4 sm:p-5 mb-6"
         >
             <div className="mb-3">
                 <h3 className="text-sm font-medium text-white">
@@ -348,13 +348,13 @@ return (
                         value={userId}
                         onChange={(e) => setUserId(e.target.value)}
                         placeholder="Enter user ID..."
-                        className="w-full h-11 bg-crown-raised border border-crown-line rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral transition"
+                        className="w-full h-11 bg-[#2a2018] border border-[#3d2f24] rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] transition"
                     />
                 </div>
 
                 <button
                     type="submit"
-                    className="w-full sm:w-auto h-11 px-5 rounded-md bg-crown-coral hover:bg-crown-coral-hi text-crown-ink text-sm font-medium transition"
+                    className="w-full sm:w-auto h-11 px-5 rounded-md bg-[#f5b81c] hover:bg-[#e0a10f] text-crown-ink text-sm font-medium transition"
                 >
                     Find User
                 </button>
@@ -363,7 +363,7 @@ return (
                     <button
                         type="button"
                         onClick={handleClearUserId}
-                        className="w-full sm:w-auto h-11 px-5 rounded-md border border-crown-line text-gray-300 hover:bg-crown-raised hover:text-white text-sm font-medium transition"
+                        className="w-full sm:w-auto h-11 px-5 rounded-md border border-[#3d2f24] text-gray-300 hover:bg-[#2a2018] hover:text-white text-sm font-medium transition"
                     >
                         Clear
                     </button>
@@ -379,13 +379,13 @@ return (
 
         {/* Users Table */}
         {loading ? (
-            <div className="bg-crown-surface border border-crown-line rounded-lg p-8 text-center">
+            <div className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-8 text-center">
                 <p className="text-gray-400 text-sm">
                     Loading users...
                 </p>
             </div>
         ) : users.length === 0 ? (
-            <div className="bg-crown-surface border border-crown-line rounded-lg p-8 text-center">
+            <div className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-8 text-center">
                 <UsersIcon
                     size={32}
                     className="mx-auto text-gray-500"
@@ -401,12 +401,12 @@ return (
             </div>
         ) : (
             <>
-                <div className="bg-crown-surface border border-crown-line rounded-lg overflow-hidden">
+                <div className="bg-[#1d160f] border border-[#3d2f24] rounded-lg overflow-hidden">
                     {/* Desktop / Tablet */}
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full min-w-[850px]">
-                            <thead className="bg-crown-raised border-b border-crown-line">
-                                <tr className="text-left text-gray-400 text-xs">
+                            <thead className="bg-[#2a2018] border-b border-[#3d2f24]">
+                                <tr className="text-left text-gray-400 text-xs uppercase tracking-wide">
                                     <th className="px-4 lg:px-5 py-4 font-medium">
                                         User
                                     </th>
@@ -433,15 +433,15 @@ return (
                                 {users.map((user) => (
                                     <tr
                                         key={user._id}
-                                        className="border-b border-crown-line last:border-b-0 hover:bg-crown-raised/70 transition"
+                                        className="border-b border-[#3d2f24] last:border-b-0 hover:bg-[#2a2018]/70 transition"
                                     >
                                         {/* User */}
                                         <td className="px-4 lg:px-5 py-4">
                                             <div className="flex items-center gap-3 min-w-[160px]">
-                                                <div className="flex items-center justify-center w-9 h-9 rounded-md bg-crown-raised shrink-0">
+                                                <div className="flex items-center justify-center w-9 h-9 rounded-md bg-[#3a2a10] shrink-0">
                                                     <User
                                                         size={17}
-                                                        className="text-crown-coral"
+                                                        className="text-[#f5b81c]"
                                                     />
                                                 </div>
 
@@ -479,7 +479,7 @@ return (
                                                     onClick={() =>
                                                         handleCopyUserId(user._id)
                                                     }
-                                                    className="flex items-center justify-center w-7 h-7 rounded-md text-gray-500 hover:text-crown-coral hover:bg-crown-raised transition shrink-0"
+                                                    className="flex items-center justify-center w-7 h-7 rounded-md text-gray-500 hover:text-[#f5b81c] hover:bg-[#2a2018] transition shrink-0"
                                                     title="Copy user ID"
                                                 >
                                                     {copiedUserId === user._id ? (
@@ -494,12 +494,12 @@ return (
                                         {/* Role */}
                                         <td className="px-4 lg:px-5 py-4">
                                             {user.isAdmin ? (
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-crown-raised border border-crown-coral/30 text-crown-coral-hi text-xs whitespace-nowrap">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#3a2a10] border border-[#f5b81c]/30 text-[#ffd04f] text-xs whitespace-nowrap">
                                                     <Shield size={13} />
                                                     Admin
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-crown-raised text-gray-400 text-xs whitespace-nowrap">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#33271d] text-gray-400 text-xs whitespace-nowrap">
                                                     <User size={13} />
                                                     User
                                                 </span>
@@ -515,7 +515,7 @@ return (
                                                         onClick={() =>
                                                             handlePromote(user._id)
                                                         }
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-crown-coral-hi hover:text-white hover:bg-crown-raised text-sm transition whitespace-nowrap"
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-[#ffd04f] hover:text-white hover:bg-[#3a2a10] text-sm transition whitespace-nowrap"
                                                     >
                                                         <ArrowUp size={15} />
                                                         Promote
@@ -528,7 +528,7 @@ return (
                                                         onClick={() =>
                                                             handleDemote(user._id)
                                                         }
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-crown-ice hover:text-white hover:bg-crown-ice/10 text-sm transition whitespace-nowrap"
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md text-yellow-400 hover:text-white hover:bg-yellow-500/10 text-sm transition whitespace-nowrap"
                                                     >
                                                         <ArrowDown size={15} />
                                                         Demote
@@ -554,19 +554,19 @@ return (
                     </div>
 
                     {/* Mobile */}
-                    <div className="md:hidden divide-y divide-crown-line">
+                    <div className="md:hidden divide-y divide-[#3d2f24]">
                         {users.map((user) => (
                             <div
                                 key={user._id}
-                                className="p-4 sm:p-5 hover:bg-crown-raised/60 transition"
+                                className="p-4 sm:p-5 hover:bg-[#2a2018]/60 transition"
                             >
                                 {/* User */}
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="flex items-center justify-center w-10 h-10 rounded-md bg-crown-raised shrink-0">
+                                        <div className="flex items-center justify-center w-10 h-10 rounded-md bg-[#3a2a10] shrink-0">
                                             <User
                                                 size={18}
-                                                className="text-crown-coral"
+                                                className="text-[#f5b81c]"
                                             />
                                         </div>
 
@@ -588,12 +588,12 @@ return (
                                     </div>
 
                                     {user.isAdmin ? (
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-crown-raised border border-crown-coral/30 text-crown-coral-hi text-xs shrink-0">
+                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#3a2a10] border border-[#f5b81c]/30 text-[#ffd04f] text-[11px] shrink-0">
                                             <Shield size={12} />
                                             Admin
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-crown-raised text-gray-400 text-xs shrink-0">
+                                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#33271d] text-gray-400 text-[11px] shrink-0">
                                             <User size={12} />
                                             User
                                         </span>
@@ -601,8 +601,8 @@ return (
                                 </div>
 
                                 {/* User ID */}
-                                <div className="mt-4 p-3 bg-crown-ink border border-crown-line rounded-md">
-                                    <p className="text-xs text-gray-500 mb-1">
+                                <div className="mt-4 p-3 bg-[#0d0907] border border-[#3d2f24] rounded-md">
+                                    <p className="text-[10px] uppercase tracking-wide text-gray-500 mb-1">
                                         User ID
                                     </p>
 
@@ -619,7 +619,7 @@ return (
                                             onClick={() =>
                                                 handleCopyUserId(user._id)
                                             }
-                                            className="flex items-center justify-center w-8 h-8 rounded-md text-gray-500 hover:text-crown-coral hover:bg-crown-raised transition shrink-0"
+                                            className="flex items-center justify-center w-8 h-8 rounded-md text-gray-500 hover:text-[#f5b81c] hover:bg-[#2a2018] transition shrink-0"
                                             title="Copy user ID"
                                         >
                                             {copiedUserId === user._id ? (
@@ -639,7 +639,7 @@ return (
                                             onClick={() =>
                                                 handlePromote(user._id)
                                             }
-                                            className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-crown-raised border border-crown-line text-crown-coral-hi hover:text-white hover:border-crown-coral text-xs sm:text-sm transition"
+                                            className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-[#ffd04f] hover:text-white hover:border-[#f5b81c] text-xs sm:text-sm transition"
                                         >
                                             <ArrowUp size={15} />
                                             Promote
@@ -652,7 +652,7 @@ return (
                                             onClick={() =>
                                                 handleDemote(user._id)
                                             }
-                                            className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-crown-raised border border-crown-line text-crown-ice hover:text-white hover:border-crown-ice text-xs sm:text-sm transition"
+                                            className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-yellow-400 hover:text-white hover:border-yellow-500 text-xs sm:text-sm transition"
                                         >
                                             <ArrowDown size={15} />
                                             Demote
@@ -662,7 +662,7 @@ return (
                                     <button
                                         type="button"
                                         onClick={() => setDeletingUser(user)}
-                                        className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-crown-raised border border-red-500/20 text-red-400 hover:text-white hover:border-red-500 hover:bg-red-500/10 text-xs sm:text-sm transition"
+                                        className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[#2a2018] border border-red-500/20 text-red-400 hover:text-white hover:border-red-500 hover:bg-red-500/10 text-xs sm:text-sm transition"
                                     >
                                         <Trash2 size={15} />
                                         Delete
@@ -700,7 +700,7 @@ return (
                                 type="button"
                                 onClick={handlePreviousPage}
                                 disabled={currentPage === 1}
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-crown-line text-gray-300 hover:bg-crown-raised hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-[#3d2f24] text-gray-300 hover:bg-[#2a2018] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
                             >
                                 <ChevronLeft size={16} />
 
@@ -726,7 +726,7 @@ return (
                                 disabled={
                                     currentPage >= pagination.totalPages
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-crown-line text-gray-300 hover:bg-crown-raised hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-[#3d2f24] text-gray-300 hover:bg-[#2a2018] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
                             >
                                 <span className="hidden sm:inline">
                                     Next

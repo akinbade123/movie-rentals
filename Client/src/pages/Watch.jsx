@@ -143,9 +143,9 @@ function Watch() {
     };
 
     return (
-        <div className="min-h-screen bg-crown-ink text-white">
+        <div className="min-h-screen bg-[#0d0907] text-white">
 
-            <main className="mx-auto min-h-[calc(100vh-64px)] w-full max-w-[1600px] px-3 py-5 sm:px-6 lg:px-12">
+            <main className="mx-auto min-h-[calc(100vh-64px)] w-full max-w-[1600px] px-3 py-5 sm:px-6 lg:px-10">
                 <button
                     type="button"
                     onClick={() => navigate(-1)}
@@ -168,10 +168,10 @@ function Watch() {
                     </div>
                 ) : error ? (
                     <div className="flex min-h-[65vh] items-center justify-center">
-                        <div className="w-full max-w-lg rounded-md bg-crown-surface p-7 sm:p-10">
+                        <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#1d160f] p-7 text-center shadow-2xl sm:p-10">
                             <AlertCircle
                                 size={48}
-                                className="text-red-400"
+                                className="mx-auto text-red-400"
                             />
 
                             <h1 className="mt-5 text-2xl font-bold">
@@ -182,14 +182,14 @@ function Watch() {
                                 {error}
                             </p>
 
-                            <div className="mt-7 flex flex-wrap gap-3">
+                            <div className="mt-7 flex flex-wrap justify-center gap-3">
                                 {error.toLowerCase().includes("sign in") && (
                                     <button
                                         type="button"
                                         onClick={() => navigate("/signin")}
-                                        className="rounded-md bg-sky-500 px-5 py-3 font-semibold text-crown-ink transition hover:bg-sky-400"
+                                        className="rounded-lg bg-sky-500 px-5 py-3 font-semibold text-crown-ink transition hover:bg-sky-400"
                                     >
-                                        Sign in
+                                        Sign In
                                     </button>
                                 )}
 
@@ -197,25 +197,25 @@ function Watch() {
                                     <button
                                         type="button"
                                         onClick={() => navigate(`/movies/${id}`)}
-                                        className="rounded-md bg-sky-500 px-5 py-3 font-semibold text-crown-ink transition hover:bg-sky-400"
+                                        className="rounded-lg bg-sky-500 px-5 py-3 font-semibold text-crown-ink transition hover:bg-sky-400"
                                     >
-                                        Subscribe
+                                        Subscribe Now
                                     </button>
                                 )}
 
                                 <button
                                     type="button"
                                     onClick={handleRetry}
-                                    className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10"
+                                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10"
                                 >
                                     <RefreshCw size={17} />
-                                    Try again
+                                    Try Again
                                 </button>
 
                                 <button
                                     type="button"
                                     onClick={() => navigate("/")}
-                                    className="rounded-md border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10"
+                                    className="rounded-lg border border-white/20 px-5 py-3 font-semibold transition hover:bg-white/10"
                                 >
                                     Home
                                 </button>
@@ -225,12 +225,16 @@ function Watch() {
                 ) : (
                     <section>
                         <div className="mb-4">
-                            <h1 className="font-display text-5xl font-extrabold leading-none">
-                                {movie?.title || "Now playing"}
+                            <h1 className="text-xl font-bold sm:text-2xl">
+                                {movie?.title || "Now Playing"}
                             </h1>
+
+                            <p className="mt-1 text-sm text-gray-400">
+                                Enjoy your movie on CrownMovie.
+                            </p>
                         </div>
 
-                        <div className="relative overflow-hidden rounded bg-black">
+                        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black shadow-2xl">
                             <video
                                 ref={videoRef}
                                 src={movieUrl}
@@ -253,7 +257,7 @@ function Watch() {
                                 Your browser does not support HTML5 video.
                             </video>
 
-                            <div className="flex flex-wrap items-center justify-between gap-3 bg-crown-surface px-4 py-3">
+                            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1d160f] px-4 py-3">
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
@@ -276,6 +280,10 @@ function Watch() {
                                             <Volume2 size={21} />
                                         )}
                                     </button>
+
+                                    <span className="text-xs text-gray-400">
+                                        CrownMovie
+                                    </span>
                                 </div>
 
                                 <button

@@ -13,11 +13,11 @@ export const isUserSignedIn = () => {
 export const getMovieKey = (movie) =>
     String(movie?._id || movie?.id || movie?.slug || movie?.title || "");
 
-export const getMoviePoster = (movie) => {
+export const getMovieImage = (movie) => {
     const image =
-        movie?.poster ||
         movie?.backdrop ||
         movie?.banner ||
+        movie?.poster ||
         movie?.image ||
         movie?.heroImage;
 
@@ -27,10 +27,6 @@ export const getMoviePoster = (movie) => {
 
     return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
 };
-
-// Wide artwork for full-width headers, with the poster as the stand-in.
-export const getMovieBackdrop = (movie) =>
-    getMoviePoster({ poster: movie?.backdrop || movie?.banner || movie?.poster });
 
 export const getMovieTrailer = (movie) => {
     const trailer = movie?.trailerUrl || movie?.trailer;
@@ -49,7 +45,7 @@ export const getGenres = (movie) => {
                 typeof genre === "string" ? genre : genre?.name || ""
             )
             .filter(Boolean)
-            .join(", ");
+            .join(" • ");
     }
 
     if (typeof movie?.genre === "string") return movie.genre;

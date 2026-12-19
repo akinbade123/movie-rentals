@@ -1,0 +1,96 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Outfit:wght@300;400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+/*
+  CrownMovie Admin theme (matches the customer site).
+  `gray-*` is remapped to warm neutrals and `cyan-*` (used as an accent in a
+  few places) to crown gold. Brand colours are available as `crown-*`.
+*/
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-gray-100: #f7efe6;
+  --color-gray-200: #efe4d8;
+  --color-gray-300: #dccdbd;
+  --color-gray-400: #b9a898;
+  --color-gray-500: #918172;
+  --color-gray-600: #6b5d51;
+  --color-gray-700: #4b3f36;
+  --color-gray-800: #2f2721;
+  --color-gray-900: #1f1915;
+
+  --color-cyan-200: #ffe08a;
+  --color-cyan-300: #ffd04f;
+  --color-cyan-400: #f8bd2a;
+  --color-cyan-500: #f0a818;
+  --color-cyan-600: #d18a0c;
+
+  --color-crown-ink: #0d0907;
+  --color-crown-night: #151009;
+  --color-crown-surface: #1d160f;
+  --color-crown-raised: #2a2018;
+  --color-crown-line: #3d2f24;
+  --color-crown-gold: #f5b81c;
+  --color-crown-gold-hi: #ffcd4d;
+  --color-crown-clay: #e0603e;
+  --color-crown-leaf: #2f9e6b;
+  --color-crown-plum: #7b2d5c;
+  --color-crown-cream: #fbf3e6;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  color: var(--color-crown-cream);
+  background: var(--color-crown-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 500px at 100% -10%, rgb(245 184 28 / 0.06), transparent 60%),
+    var(--color-crown-ink);
+}
+
+::selection {
+  background: rgb(245 184 28 / 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-crown-gold);
+  outline-offset: 2px;
+}
+
+/* Kente-inspired woven stripe used as a brand accent line. */
+@utility kente-stripe {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-crown-gold) 0 18px,
+    var(--color-crown-ink) 18px 22px,
+    var(--color-crown-clay) 22px 34px,
+    var(--color-crown-ink) 34px 38px,
+    var(--color-crown-leaf) 38px 50px,
+    var(--color-crown-ink) 50px 54px,
+    var(--color-crown-gold) 54px 60px,
+    var(--color-crown-plum) 60px 72px,
+    var(--color-crown-ink) 72px 76px
+  );
+}
+
+@utility adire-pattern {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgb(255 255 255 / 0.1) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 75% 75%, rgb(255 255 255 / 0.07) 0 3px, transparent 3.5px);
+  background-size: 28px 28px;
+}
+
+@utility text-gold-gradient {
+  background: linear-gradient(100deg, #ffe08a 0%, #f5b81c 45%, #e0603e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

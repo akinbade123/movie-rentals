@@ -1,0 +1,12 @@
+{
+  "mail": {
+    "password": "MAIL_PASSWORD"
+  },
+
+  "db": {
+    "url": "DB_URL"
+  },
+
+  "jwtPrivateKey": "JWT_PRIVATE_KEY"
+
+}

@@ -1,0 +1,191 @@
+// API tests that run without a database. Run with: npm test
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+
+// Test configuration (set before the app and `config` are loaded).
+process.env.NODE_ENV = "test";
+process.env.JWT_PRIVATE_KEY = "test-secret-".padEnd(48, "x");
+process.env.PAYSTACK_SECRET_KEY = "sk_test_dummy";
+process.env.CORS_ORIGINS = "http://localhost:5173";
+for (const name of [
+  "R2_ENDPOINT",
+  "R2_ACCESS_KEY_ID",
+  "R2_SECRET_ACCESS_KEY",
+  "R2_BUCKET_NAME",
+  "R2_PUBLIC_URL",
+]) {
+  process.env[name] ||= name === "R2_ENDPOINT" ? "https://r2.invalid" : "x";
+}
+
+const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+
+// Fail fast instead of waiting for a database that is not there.
+mongoose.set("bufferCommands", false);
+
+const app = require("../app");
+const {
+  activateFromTransaction,
+  PaymentError,
+} = require("../routes/Subscription");
+
+let server;
+let base;
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(() => server.close());
+
+const quiet = async (fn) => {
+  const original = console.error;
+  console.error = () => {};
+  try {
+    return await fn();
+  } finally {
+    console.error = original;
+  }
+};
+
+test("GET /health responds ok", async () => {
+  const res = await fetch(`${base}/health`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { status: "ok" });
+});
+
+test("uploaded media can be loaded by the frontends (cross-origin)", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = path.join(__dirname, "../public/uploads/posters");
+  const poster = fs.existsSync(dir) ? fs.readdirSync(dir)[0] : null;
+  if (!poster) return;
+
+  const res = await fetch(`${base}/uploads/posters/${poster}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("cross-origin-resource-policy"), "cross-origin");
+});
+
+test("protected routes reject missing tokens", async () => {
+  const res = await fetch(`${base}/api/users/me`);
+  assert.equal(res.status, 401);
+});
+
+test("tokens signed with the old default secret are rejected", async () => {
+  const forged = jwt.sign(
+    { _id: new mongoose.Types.ObjectId().toString(), isAdmin: true },
+    "1234",
+  );
+  const res = await fetch(`${base}/api/users`, {
+    headers: { "x-auth-token": forged },
+  });
+  assert.equal(res.status, 401);
+});
+
+test("CORS allows listed origins only", async () => {
+  const allowed = await quiet(() =>
+    fetch(`${base}/health`, { headers: { Origin: "http://localhost:5173" } }),
+  );
+  assert.equal(
+    allowed.headers.get("access-control-allow-origin"),
+    "http://localhost:5173",
+  );
+
+  const blocked = await fetch(`${base}/health`, {
+    headers: { Origin: "https://evil.example" },
+  });
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+});
+
+test("movie routes validate IDs before touching the database", async () => {
+  let res = await fetch(`${base}/api/movies/not-an-id`);
+  assert.equal(res.status, 400);
+
+  res = await fetch(`${base}/api/movies?genre=not-an-id`);
+  assert.equal(res.status, 400);
+});
+
+test("Paystack webhook rejects bad signatures and accepts valid ones", async () => {
+  const body = JSON.stringify({ event: "test.ping" });
+
+  let res = await fetch(`${base}/api/subscriptions/webhook`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-paystack-signature": "bad",
+    },
+    body,
+  });
+  assert.equal(res.status, 401);
+
+  const signature = crypto
+    .createHmac("sha512", process.env.PAYSTACK_SECRET_KEY)
+    .update(body)
+    .digest("hex");
+
+  res = await fetch(`${base}/api/subscriptions/webhook`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-paystack-signature": signature,
+    },
+    body,
+  });
+  assert.equal(res.status, 200);
+});
+
+test("payment activation rejects invalid transactions", async () => {
+  const userId = new mongoose.Types.ObjectId().toString();
+  const valid = {
+    status: "success",
+    amount: 230000,
+    currency: "NGN",
+    reference: "PV-test",
+    metadata: {
+      userId,
+      subscriptionId: new mongoose.Types.ObjectId().toString(),
+    },
+  };
+
+  await assert.rejects(
+    activateFromTransaction({ ...valid, status: "failed" }, userId),
+    PaymentError,
+  );
+  await assert.rejects(
+    activateFromTransaction({ ...valid, amount: 100 }, userId),
+    PaymentError,
+  );
+  await assert.rejects(
+    activateFromTransaction({ ...valid, currency: "USD" }, userId),
+    PaymentError,
+  );
+  await assert.rejects(
+    activateFromTransaction({ ...valid, metadata: {} }, userId),
+    PaymentError,
+  );
+  await assert.rejects(
+    activateFromTransaction(
+      valid,
+      new mongoose.Types.ObjectId().toString(),
+    ),
+    /do not match this account/,
+  );
+});
+
+// Keep this last: it uses up the login rate limit.
+test("login is rate limited after 20 attempts", async () => {
+  const statuses = [];
+  for (let i = 0; i < 22; i++) {
+    const res = await fetch(`${base}/api/auth`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "not-an-email", password: "x" }),
+    });
+    statuses.push(res.status);
+  }
+  assert.ok(statuses.slice(0, 20).every((s) => s === 400));
+  assert.deepEqual(statuses.slice(20), [429, 429]);
+});

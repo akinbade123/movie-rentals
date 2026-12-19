@@ -11,10 +11,11 @@ const prefersReducedMotion = () =>
 
 // Full-width picture behind the movie title. The trailer plays over it once,
 // silently at first, and pauses while it can't be seen.
-function MovieBackdrop({ title, image, isWide, trailer, isPaused }) {
+function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused }) {
     const rootRef = useRef(null);
     const videoRef = useRef(null);
 
+    const [isPictureReady, setIsPictureReady] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
     const [isStarted, setIsStarted] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -85,6 +86,8 @@ function MovieBackdrop({ title, image, isWide, trailer, isPaused }) {
             >
                 <Artwork
                     src={image}
+                    fallbackSrc={fallbackImage}
+                    onLoad={() => setIsPictureReady(true)}
                     title={title}
                     alt=""
                     showTitle={false}
@@ -96,7 +99,8 @@ function MovieBackdrop({ title, image, isWide, trailer, isPaused }) {
             {trailer && (
                 <video
                     ref={videoRef}
-                    src={trailer}
+                    // The picture comes first, so the trailer doesn't slow it down.
+                    src={isPictureReady || isStarted ? trailer : undefined}
                     muted={muted}
                     playsInline
                     preload="auto"

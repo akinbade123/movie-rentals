@@ -15,6 +15,7 @@ const OBJECT_ID = /^[a-f0-9]{24}$/i;
 let savedIds = new Set();
 let loadedForToken; // undefined = never loaded
 let loadingPromise = null;
+let isLoaded = false;
 const listeners = new Set();
 
 const getToken = () => {
@@ -106,6 +107,8 @@ async function load() {
     } finally {
       loadedForToken = token;
       loadingPromise = null;
+      isLoaded = true;
+      emit();
     }
   })();
 
@@ -153,9 +156,11 @@ const subscribe = (listener) => {
 };
 
 const getSnapshot = () => savedIds;
+const getIsLoaded = () => isLoaded;
 
 export default function useWatchlist() {
   const ids = useSyncExternalStore(subscribe, getSnapshot);
+  const isReady = useSyncExternalStore(subscribe, getIsLoaded);
 
   useEffect(() => {
     load();
@@ -166,5 +171,5 @@ export default function useWatchlist() {
     [ids],
   );
 
-  return { isSaved, toggle, count: ids.size };
+  return { isSaved, toggle, isReady, count: ids.size };
 }

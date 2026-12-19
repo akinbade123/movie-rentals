@@ -17,16 +17,16 @@ import MovieRow from "../components/MovieRow";
 import { BRAND } from "../brand";
 
 import {
-    getMovies,
     getMySubscription,
     initializeSubscription,
 } from "../services/api";
+import useMovies from "../hooks/useMovies";
 import useWatchlist from "../hooks/useWatchlist";
 import {
     getGenres,
-    getMovieArray,
     getMovieBackdrop,
     getMovieKey,
+    getMoviePoster,
     getMovieTrailer,
     getYear,
     hasValidSubscription,
@@ -34,6 +34,8 @@ import {
     toList,
 } from "../utils/movie";
 import MovieInfoPanel from "../components/movie-details/MovieInfoPanel";
+import LoadError from "../components/LoadError";
+import { DetailsSkeleton } from "../components/Skeletons";
 import AuthPromptModal from "../components/movie-details/AuthPromptModal";
 import MovieBackdrop from "../components/movie-details/MovieBackdrop";
 import TrailerDialog from "../components/movie-details/TrailerDialog";
@@ -68,10 +70,14 @@ function ActionButton({ icon: Icon, label, isOn, onClick }) {
 function MovieDetails({ id }) {
     const navigate = useNavigate();
 
-    const [movie, setMovie] = useState(null);
-    const [allMovies, setAllMovies] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const { movies: allMovies, isRefreshing, error, retry } = useMovies();
+    const movie = allMovies.find((item) =>
+        [item?._id, item?.id, item?.slug, item?.title].some(
+            (value) => value != null && String(value) === String(id)
+        )
+    );
+    // A movie missing from the saved list may still be in the fresh one.
+    const loading = !movie && isRefreshing;
 
     const { isSaved: isMovieSaved, toggle: toggleWatchlist } = useWatchlist();
     const [reaction, setReaction] = useState(null);
@@ -250,65 +256,6 @@ function MovieDetails({ id }) {
     };
 
     // ==================================================
-    // LOAD MOVIE INFORMATION
-    // ==================================================
-
-    useEffect(() => {
-        let cancelled = false;
-
-        const loadMovies = async () => {
-            setLoading(true);
-            setError("");
-            setMovie(null);
-
-            try {
-                const response = await getMovies();
-                const moviesList = getMovieArray(response);
-
-                if (cancelled) return;
-
-                setAllMovies(moviesList);
-
-                const selectedMovie = moviesList.find((item) =>
-                    [
-                        item?._id,
-                        item?.id,
-                        item?.slug,
-                        item?.title,
-                    ].some(
-                        (value) =>
-                            value !== undefined &&
-                            value !== null &&
-                            String(value) === String(id)
-                    )
-                );
-
-                if (!selectedMovie) {
-                    setError("We couldn't find this movie.");
-                } else {
-                    setMovie(selectedMovie);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setError(
-                        err.response?.status
-                            ? `Unable to load this movie. Server status: ${err.response.status}.`
-                            : err.message || "Unable to load movie details."
-                    );
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        };
-
-        loadMovies();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [id]);
-
-    // ==================================================
     // SAVE WATCHLIST
     // ==================================================
 
@@ -393,23 +340,19 @@ function MovieDetails({ id }) {
         <div className="min-h-screen overflow-x-hidden bg-crown-ink text-white">
 
             {loading ? (
-                <main className="flex min-h-[70vh] items-center justify-center px-5">
-                    <div className="text-center">
-                        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-sky-400" />
-
-                        <p className="mt-4 text-sm text-gray-400">
-                            Loading movie details...
-                        </p>
-                    </div>
+                <DetailsSkeleton />
+            ) : error ? (
+                <main className="flex min-h-[70vh] flex-col justify-center px-4 sm:px-6 lg:px-12">
+                    <LoadError message={error} onRetry={retry} />
                 </main>
-            ) : error || !movie ? (
+            ) : !movie ? (
                 <main className="flex min-h-[70vh] flex-col items-center justify-center px-5 text-center">
                     <h1 className="font-display text-5xl font-extrabold">
                         Movie unavailable
                     </h1>
 
                     <p className="mt-3 max-w-md text-gray-400">
-                        {error || "We couldn't find this movie."}
+                        We couldn't find this movie.
                     </p>
 
                     <button
@@ -430,6 +373,7 @@ function MovieDetails({ id }) {
                             <MovieBackdrop
                                 title={movie.title}
                                 image={getMovieBackdrop(movie)}
+                                fallbackImage={getMoviePoster(movie)}
                                 isWide={Boolean(movie.backdrop || movie.banner)}
                                 trailer={trailer}
                                 isPaused={showTrailer || showAuthModal}

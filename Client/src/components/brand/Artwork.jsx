@@ -27,31 +27,50 @@ export function ArtworkFallback({ title = "", showTitle = true, className = "" }
     );
 }
 
-// <img> that swaps to the title poster if the source is missing or broken.
+// Pictures seen earlier in this visit appear at once instead of fading in.
+const loadedPictures = new Set();
+
+// <img> that fades in when ready. If the source is missing or broken it tries
+// the fallback picture, then the title poster.
 function Artwork({
     src,
+    fallbackSrc,
     title = "",
     alt,
     className = "",
     imgClassName = "h-full w-full object-cover",
     showTitle = true,
     loading = "lazy",
+    onLoad,
 }) {
-    const [failedSrc, setFailedSrc] = useState(null);
-    const broken = !src || failedSrc === src;
+    const [failed, setFailed] = useState([]);
+    const [loadedSrc, setLoadedSrc] = useState(null);
 
-    if (broken) {
+    const current = [src, fallbackSrc].find(
+        (item) => item && !failed.includes(item)
+    );
+
+    if (!current) {
         return <ArtworkFallback title={title} showTitle={showTitle} className={className} />;
     }
 
+    const isLoaded = loadedSrc === current || loadedPictures.has(current);
+
     return (
         <img
-            src={src}
+            src={current}
             alt={alt ?? title}
             loading={loading}
+            decoding="async"
+            fetchPriority={loading === "eager" ? "high" : undefined}
             draggable="false"
-            onError={() => setFailedSrc(src)}
-            className={`${imgClassName} ${className}`}
+            onLoad={() => {
+                loadedPictures.add(current);
+                setLoadedSrc(current);
+                onLoad?.();
+            }}
+            onError={() => setFailed((items) => [...items, current])}
+            className={`${imgClassName} ${className} transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"}`}
         />
     );
 }

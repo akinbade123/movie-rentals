@@ -189,3 +189,61 @@ test("login is rate limited after 20 attempts", async () => {
   assert.ok(statuses.slice(0, 20).every((s) => s === 400));
   assert.deepEqual(statuses.slice(20), [429, 429]);
 });
+
+test("the movie list is cached, shared and refreshed after a change", async () => {
+  const { createMovieCache } = require("../services/movieCache");
+  let reads = 0;
+  let release;
+  const cache = createMovieCache(() => {
+    const value = [`read ${(reads += 1)}`];
+    return reads === 2
+      ? new Promise((resolve) => (release = () => resolve(value)))
+      : Promise.resolve(value);
+  });
+
+  await Promise.all([cache.get(), cache.get()]);
+  await cache.get();
+  assert.equal(reads, 1);
+
+  // A list read before a change must not be kept after it.
+  cache.clear();
+  const slow = cache.get();
+  cache.clear();
+  release();
+  await slow;
+  assert.deepEqual(await cache.get(), ["read 3"]);
+});
+
+test("a failed movie list is not cached", async () => {
+  const { createMovieCache } = require("../services/movieCache");
+  let reads = 0;
+  const cache = createMovieCache(async () => {
+    reads += 1;
+    if (reads === 1) throw new Error("offline");
+    return ["ok"];
+  });
+
+  await assert.rejects(cache.get());
+  assert.deepEqual(await cache.get(), ["ok"]);
+});
+
+test("only this app's own posters can be resized", () => {
+  const { locatePoster } = require("../services/posterImages");
+  const base = process.env.R2_PUBLIC_URL.trim().replace(/\/+$/, "");
+
+  assert.deepEqual(locatePoster("/uploads/posters/a-1.jpg"), { file: "a-1.jpg" });
+  assert.deepEqual(locatePoster(`${base}/movie_posters/a.jpg`), {
+    key: "movie_posters/a.jpg",
+  });
+
+  for (const bad of [
+    null,
+    "",
+    "/uploads/posters/../../.env",
+    "/uploads/posters/..",
+    `${base}/full_movies/a.mp4`,
+    "https://example.com/a.jpg",
+  ]) {
+    assert.equal(locatePoster(bad), null);
+  }
+});

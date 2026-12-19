@@ -1,33 +1,17 @@
-import { useEffect, useState } from "react";
-
 import EmptyState from "../components/EmptyState";
+import LoadError from "../components/LoadError";
 import MovieGrid from "../components/MovieGrid";
 import PageHeader from "../components/PageHeader";
+import { GridSkeleton, SlowNotice } from "../components/Skeletons";
+import useMovies from "../hooks/useMovies";
 import useWatchlist from "../hooks/useWatchlist";
-import { getMovies } from "../services/api";
 
 function MyList() {
-    const { isSaved, count } = useWatchlist();
-    const [movies, setMovies] = useState(null);
-    const [error, setError] = useState("");
+    const { isSaved, isReady, count } = useWatchlist();
+    const { movies, isLoading, error, retry } = useMovies();
 
-    useEffect(() => {
-        let active = true;
-
-        getMovies()
-            .then((data) => {
-                if (active) setMovies(Array.isArray(data) ? data : []);
-            })
-            .catch(() => {
-                if (active) setError("We couldn't load your list. Please try again.");
-            });
-
-        return () => {
-            active = false;
-        };
-    }, []);
-
-    const saved = (movies || []).filter((movie) => isSaved(movie));
+    const saved = movies.filter((movie) => isSaved(movie));
+    const isWaiting = isLoading || !isReady;
 
     return (
         <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-12 lg:pt-28">
@@ -37,9 +21,12 @@ function MyList() {
             />
 
             {error ? (
-                <EmptyState title="Something went wrong" message={error} />
-            ) : movies === null ? (
-                <p className="text-sm text-gray-400">Loading your list…</p>
+                <LoadError message={error} onRetry={retry} />
+            ) : isWaiting ? (
+                <>
+                    <GridSkeleton />
+                    <SlowNotice className="mt-6" />
+                </>
             ) : saved.length === 0 ? (
                 <EmptyState
                     title="Your list is empty"

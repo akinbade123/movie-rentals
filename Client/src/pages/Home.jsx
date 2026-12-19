@@ -1,10 +1,12 @@
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Hero from "../components/Hero";
 import MovieRow from "../components/MovieRow";
-import { getMovies } from "../services/api";
+import LoadError from "../components/LoadError";
+import { RowSkeleton, SlowNotice } from "../components/Skeletons";
+import useMovies from "../hooks/useMovies";
 import useWatchlist from "../hooks/useWatchlist";
 
 const GENRES = [
@@ -22,25 +24,6 @@ const GENRES = [
         keywords: ["science fiction", "sci-fi", "scifi"],
     },
 ];
-
-// Extract movies from different API response formats
-function extractMovies(response) {
-    let data = response?.data ?? response;
-
-    for (let i = 0; i < 5; i++) {
-        if (Array.isArray(data)) return data;
-
-        if (!data || typeof data !== "object") return [];
-
-        if (Array.isArray(data.movies)) return data.movies;
-        if (Array.isArray(data.results)) return data.results;
-        if (Array.isArray(data.data)) return data.data;
-
-        data = data.data;
-    }
-
-    return [];
-}
 
 // Movie ID
 const getMovieKey = (movie) =>
@@ -80,48 +63,18 @@ function getGenres(movie) {
 function Home() {
     const navigate = useNavigate();
 
-    const [movies, setMovies] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
+    const { movies, isLoading, error, retry } = useMovies();
     const { isSaved, toggle: toggleWatchlist } = useWatchlist();
 
-    // Fetch movies from backend
-    useEffect(() => {
-        let active = true;
-
-        async function loadMovies() {
-            try {
-                setLoading(true);
-                setError("");
-
-                const response = await getMovies();
-
-                const list = extractMovies(response);
-
-                if (active) {
-                    setMovies(list);
-                }
-            } catch (err) {
-                console.error("Could not load movies:", err);
-
-                if (active) {
-                    setError(
-                        err.response?.data?.message ||
-                        "Unable to load movies. Please try again."
-                    );
-                }
-            } finally {
-                if (active) setLoading(false);
-            }
-        }
-
-        loadMovies();
-
-        return () => {
-            active = false;
-        };
-    }, []);
+    // Movies the admin chose for the slider, in their chosen order.
+    const featured = useMemo(
+        () =>
+            movies
+                .filter((movie) => movie.isFeatured && movie.title)
+                .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
+                .slice(0, 10),
+        [movies]
+    );
 
     // Open movie details
     const openDetails = (movie) => {
@@ -138,11 +91,14 @@ function Home() {
             <main>
                 {/* HERO */}
 
-                <Hero
+                {!error && <Hero
+                    key={featured.map(getMovieKey).join()}
+                    movies={featured}
+                    isLoading={isLoading}
                     onAddToWatchlist={toggleWatchlist}
                     onOpenDetails={openDetails}
                     isSavedToWatchlist={isSaved}
-                />
+                />}
 
                 {/* MOVIE ROWS */}
 
@@ -150,23 +106,27 @@ function Home() {
 
                     {/* LOADING */}
 
-                    {loading && (
-                        <div className="px-4 py-10 text-center text-sm text-gray-400">
-                            Loading movies...
-                        </div>
+                    {isLoading && (
+                        <>
+                            <SlowNotice className="px-4 sm:px-6 lg:px-12" />
+                            <RowSkeleton />
+                            <RowSkeleton />
+                        </>
                     )}
 
                     {/* ERROR */}
 
-                    {!loading && error && (
-                        <div className="px-4 py-10 text-center text-red-300">
-                            {error}
-                        </div>
+                    {error && (
+                        <LoadError
+                            message={error}
+                            onRetry={retry}
+                            className="px-4 py-28 sm:px-6 lg:px-12"
+                        />
                     )}
 
                     {/* EMPTY MOVIES */}
 
-                    {!loading && !error && movies.length === 0 && (
+                    {!isLoading && !error && movies.length === 0 && (
                         <div className="px-4 py-10 text-center text-gray-400">
                             No movies available yet.
                         </div>
@@ -174,7 +134,7 @@ function Home() {
 
                     {/* ALL MOVIES */}
 
-                    {!loading && movies.length > 0 && (
+                    {!isLoading && movies.length > 0 && (
                         <MovieRow
                             title="All movies"
                             movies={movies}
@@ -183,7 +143,7 @@ function Home() {
 
                     {/* GENRE ROWS */}
 
-                    {!loading && movies.length > 0 &&
+                    {!isLoading && movies.length > 0 &&
                         GENRES.map((genre) => {
                             const filtered = movies.filter((movie) => {
                                 const names = getGenres(movie);

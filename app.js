@@ -8,6 +8,7 @@ const rateLimit = require("express-rate-limit");
 const express = require("express");
 
 const movies = require("./routes/movies");
+const { clearAfterChanges } = require("./services/movieCache");
 const home = require("./routes/home");
 const users = require("./routes/users");
 const genres = require("./routes/genres");
@@ -76,6 +77,9 @@ app.use("/", home);
 
 app.use("/api/auth", authLimiter, auth);
 app.post("/api/users", authLimiter);
+
+// Movie lists include genre names, so both kinds of change refresh them.
+app.use(["/api/movies", "/api/genres"], clearAfterChanges(movies.movieCache));
 
 app.use("/api/movies", movies);
 app.use("/api/users", users);

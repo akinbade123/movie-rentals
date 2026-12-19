@@ -87,6 +87,7 @@ function getBackdropArtwork(movie) {
         movie?.banner,
         movie?.heroImage,
         movie?.image,
+        movie?.posterSmall,
         movie?.poster,
         movie?.posterUrl,
     ]);
@@ -447,7 +448,9 @@ function MovieRow({ title = "Movies", movies = [] }) {
                         const movieId = getMovieId(movie);
                         const movieLink = getMovieLink(movie);
 
-                        const posterArtwork = getPosterArtwork(movie);
+                        const originalPoster = getPosterArtwork(movie);
+                        const posterArtwork =
+                            getMediaUrl(movie.posterSmall) || originalPoster;
                         const backdropArtwork = getBackdropArtwork(movie);
                         const previewVideo = getPreviewVideo(movie);
 
@@ -497,6 +500,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                         <div className="absolute inset-0">
                                             <Artwork
                                                 src={backdropArtwork || posterArtwork}
+                                                fallbackSrc={originalPoster}
                                                 title={movie.title || "Movie"}
                                                 showTitle={false}
                                             />
@@ -628,6 +632,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                         >
                                             <Artwork
                                                 src={posterArtwork || mobileArtwork}
+                                                fallbackSrc={originalPoster}
                                                 title={movie.title || "Movie"}
                                             />
 

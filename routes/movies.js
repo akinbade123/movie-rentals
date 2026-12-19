@@ -22,6 +22,8 @@ const Movie = require("../models/movies");
 const Subscription = require("../models/Subscription");
 const User = require("../models/users");
 const Watchlist = require("../models/watchlists");
+const { createMovieCache } = require("../services/movieCache");
+const { getPosterImage, withPosterSizes } = require("../services/posterImages");
 
 const router = express.Router();
 
@@ -251,18 +253,36 @@ function uploadFullMovie(req, res, next) {
 }
 
 // ======================================================
+// MOVIE LIST, KEPT IN MEMORY
+// ======================================================
+
+async function findMovies(query) {
+  const movies = await Movie.find(query)
+    .select("+movieKey")
+    .populate("genres", "name description")
+    .sort("title")
+    .lean();
+
+  return movies.map((movie) => withPosterSizes(safeMovieResponse(movie)));
+}
+
+const movieCache = createMovieCache(() => findMovies({}));
+
+// ======================================================
 // GET FEATURED MOVIES — PUBLIC
 // ======================================================
 
 router.get("/featured", async (req, res) => {
   try {
-    const movies = await Movie.find({ isFeatured: true })
-      .select("-movieKey")
-      .populate("genres", "name description")
-      .sort({ featuredOrder: 1, title: 1 })
-      .limit(10);
+    const movies = await movieCache.get();
 
-    res.send(movies);
+    // The list is already in title order, so ties stay alphabetical.
+    res.send(
+      movies
+        .filter((movie) => movie.isFeatured)
+        .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
+        .slice(0, 10),
+    );
   } catch (error) {
     handleError(res, error, "Fetching featured movies");
   }
@@ -296,14 +316,36 @@ router.get("/", async (req, res) => {
       query.genres = req.query.genre;
     }
 
-    const movies = await Movie.find(query)
-      .select("+movieKey")
-      .populate("genres", "name description")
-      .sort("title");
+    const isFullList = Object.keys(query).length === 0;
 
-    res.send(movies.map(safeMovieResponse));
+    res.send(isFullList ? await movieCache.get() : await findMovies(query));
   } catch (error) {
     handleError(res, error, "Fetching movies");
+  }
+});
+
+// ======================================================
+// SMALLER COPY OF A POSTER — PUBLIC
+// ======================================================
+
+router.get("/:id/poster/:size", async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).send("Invalid movie ID.");
+    }
+
+    const movies = await movieCache.get();
+    const movie = movies.find((item) => String(item._id) === req.params.id);
+    const image = movie && (await getPosterImage(movie.poster, req.params.size));
+
+    if (!image) {
+      return res.status(404).send("Poster not found.");
+    }
+
+    res.set("Cache-Control", "public, max-age=31536000, immutable");
+    res.type("webp").send(image);
+  } catch (error) {
+    handleError(res, error, "Loading poster");
   }
 });
 
@@ -838,16 +880,21 @@ router.get("/:id/watch", auth, async (req, res) => {
       ResponseContentDisposition: "inline",
     });
 
-    const movieUrl = await getSignedUrl(r2, command, {
-      expiresIn: 3600,
-    });
+    // Keep the link alive for twice the movie's length (at least an hour),
+    // so it doesn't expire partway through.
+    const expiresIn = Math.min(
+      Math.max(3600, Math.round((movie.duration || 0) * 120)),
+      12 * 3600,
+    );
+    const movieUrl = await getSignedUrl(r2, command, { expiresIn });
 
     // 9. Return movie URL
     return res.status(200).json({
       success: true,
       message: "Movie access granted.",
       movieUrl,
-      expiresIn: 3600,
+      expiresIn,
+      movie: { _id: movie._id, title: movie.title },
     });
 
   } catch (error) {
@@ -900,3 +947,4 @@ router.delete("/:id", auth, admin, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.movieCache = movieCache;

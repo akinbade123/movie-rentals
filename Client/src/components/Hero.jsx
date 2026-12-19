@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
-import { getFeaturedMovies } from "../services/api";
 import { API_ORIGIN } from "../config";
 import { BRAND } from "../brand";
 import Artwork from "./brand/Artwork";
@@ -55,6 +54,7 @@ const getHeroImage = (movie) =>
     movie.backdrop ||
     movie.banner ||
     movie.heroImage ||
+    movie.posterLarge ||
     movie.poster ||
     movie.image
   );
@@ -79,19 +79,18 @@ const getGenreNames = (movie) => {
 };
 
 function Hero({
+  movies,
+  isLoading,
   onAddToWatchlist,
   onOpenDetails,
   isSavedToWatchlist,
 }) {
   const navigate = useNavigate();
 
-  const [movies, setMovies] = useState([]);
   // phase goes picture -> trailer -> finished, then the next movie slides in.
   const [slide, setSlide] = useState(FIRST_SLIDE);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
-
+  // Index of the slide whose picture has finished loading.
+  const [readySlide, setReadySlide] = useState(null);
   const [muted, setMuted] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
   const [isHeld, setIsHeld] = useState(false);
@@ -104,61 +103,6 @@ function Hero({
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const touchStartRef = useRef(null);
-
-  // Load featured movies selected by the admin.
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadMovies() {
-      setIsLoading(true);
-      setLoadError("");
-
-      try {
-        const data = await getFeaturedMovies();
-
-        if (!Array.isArray(data)) {
-          throw new Error(
-            "The featured movies API returned an invalid response."
-          );
-        }
-
-        const featuredMovies = data
-          .filter((item) => item && item.title)
-          .slice(0, 10);
-
-        if (cancelled) return;
-
-        setMovies(featuredMovies);
-        setSlide(FIRST_SLIDE);
-
-        if (featuredMovies.length === 0) {
-          setLoadError(
-            "No featured movies have been selected. Select movies in your admin dashboard."
-          );
-        }
-      } catch (error) {
-        if (cancelled) return;
-
-        const status = error.response?.status;
-
-        setLoadError(
-          status
-            ? `Unable to load featured movies. Server status: ${status}.`
-            : error.message || "Unable to load featured movies."
-        );
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadMovies();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [retryCount]);
 
   const { index: currentSlide, phase } = slide;
   const movie = movies[currentSlide] || null;
@@ -217,13 +161,14 @@ function Hero({
     }
   };
 
-  // Load every slide's picture early so sliding never shows a blank frame.
+  // Once this picture is showing, get the next one ready.
+  const isPictureReady = readySlide === currentSlide;
+
   useEffect(() => {
-    movies.forEach((item) => {
-      const src = getHeroImage(item);
-      if (src) new Image().src = src;
-    });
-  }, [movies]);
+    const next = movies[(currentSlide + 1) % movies.length];
+    const src = isPictureReady && next ? getHeroImage(next) : "";
+    if (src) new Image().src = src;
+  }, [movies, currentSlide, isPictureReady]);
 
   const goToSlide = useCallback(
     (index, direction) => {
@@ -387,32 +332,24 @@ function Hero({
     return (
       <section
         aria-label="Loading featured movies"
-        className={`${HERO_SIZE} animate-pulse bg-crown-surface`}
-      />
-    );
-  }
-
-  if (!movie) {
-    return (
-      <section className="mx-auto mt-12 w-full max-w-[1600px] px-4 pt-12 sm:mt-14 sm:px-6 lg:mt-16 lg:px-12">
-        <h1 className="font-display text-5xl font-extrabold leading-none">
-          No featured movies right now
-        </h1>
-
-        <p className="mt-3 max-w-lg leading-7 text-crown-muted">
-          {loadError || "No featured movies available."}
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setRetryCount((count) => count + 1)}
-          className="mt-5 rounded-md bg-crown-coral px-5 py-3 font-bold text-crown-ink hover:bg-crown-coral-hi"
-        >
-          Try again
-        </button>
+        className={`${HERO_SIZE} flex flex-col justify-end px-4 pb-12 sm:px-6 md:justify-center lg:px-20`}
+      >
+        <div aria-hidden="true" className="max-w-xl motion-safe:animate-pulse">
+          <div className="h-16 w-4/5 rounded bg-crown-surface lg:h-20" />
+          <div className="mt-5 h-5 w-2/5 rounded bg-crown-surface" />
+          <div className="mt-6 flex gap-3">
+            <div className="h-14 w-44 rounded-md bg-crown-surface" />
+            <div className="h-14 w-14 rounded-full bg-crown-surface" />
+            <div className="h-14 w-14 rounded-full bg-crown-surface" />
+          </div>
+          <div className="mt-6 h-5 w-4/5 rounded bg-crown-surface" />
+        </div>
       </section>
     );
   }
+
+  // Nothing is featured: leave room for the menu and go straight to the rows.
+  if (!movie) return <div className="h-16" />;
 
   const isTrailerShowing = phase === "trailer" && playingSlide === currentSlide;
 
@@ -446,6 +383,8 @@ function Hero({
         >
           <Artwork
             src={getHeroImage(item)}
+            fallbackSrc={getMediaUrl(item.poster)}
+            onLoad={() => setReadySlide(index)}
             title={item.title}
             alt=""
             showTitle={false}
@@ -457,7 +396,8 @@ function Hero({
         {isActive && trailerSrc && (
           <video
             ref={videoRef}
-            src={trailerSrc}
+            // The picture comes first, so the trailer doesn't slow it down.
+            src={isPictureReady || phase !== "picture" ? trailerSrc : undefined}
             muted={muted}
             playsInline
             preload="auto"

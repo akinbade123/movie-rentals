@@ -1,13 +1,7 @@
 import { Link } from "react-router-dom";
 
 import Artwork from "./brand/Artwork";
-import { API_ORIGIN } from "../config";
-
-const mediaUrl = (path) => {
-    if (!path || typeof path !== "string") return "";
-    if (/^(https?:\/\/|data:|blob:)/i.test(path)) return path;
-    return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
-};
+import { getMoviePoster, getPosterSmall } from "../utils/movie";
 
 // Responsive grid of posters linking to each movie's page.
 function MovieGrid({ movies = [] }) {
@@ -22,7 +16,11 @@ function MovieGrid({ movies = [] }) {
                 return (
                     <Link key={id} to={`/movies/${id}`} className="group block">
                         <div className="aspect-[2/3] overflow-hidden rounded bg-crown-surface outline-offset-4 outline-crown-coral group-hover:outline-2">
-                            <Artwork src={mediaUrl(movie.poster || movie.backdrop)} title={movie.title} />
+                            <Artwork
+                                src={getPosterSmall(movie)}
+                                fallbackSrc={getMoviePoster(movie)}
+                                title={movie.title}
+                            />
                         </div>
                         <h3 className="mt-3 line-clamp-2 font-semibold leading-snug text-crown-cream">
                             {movie.title}

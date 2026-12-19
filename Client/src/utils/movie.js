@@ -28,9 +28,30 @@ export const getMoviePoster = (movie) => {
     return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
 };
 
+// Smaller copies of the poster made by the backend, or the original without one.
+export const getPosterSmall = (movie) =>
+    getMoviePoster(movie?.posterSmall ? { poster: movie.posterSmall } : movie);
+
 // Wide artwork for full-width headers, with the poster as the stand-in.
 export const getMovieBackdrop = (movie) =>
-    getMoviePoster({ poster: movie?.backdrop || movie?.banner || movie?.poster });
+    getMoviePoster({
+        poster: movie?.backdrop || movie?.banner || movie?.posterLarge || movie?.poster,
+    });
+
+// Finds movies by title, genre or director. Title matches come first.
+export const searchMovies = (movies, query) => {
+    const text = query.trim().toLowerCase();
+    if (!text) return [];
+
+    const inTitle = (movie) => String(movie.title || "").toLowerCase().includes(text);
+    const inDetails = (movie) =>
+        `${getGenres(movie)} ${movie.director || ""}`.toLowerCase().includes(text);
+
+    return [
+        ...movies.filter(inTitle),
+        ...movies.filter((movie) => !inTitle(movie) && inDetails(movie)),
+    ];
+};
 
 export const getMovieTrailer = (movie) => {
     const trailer = movie?.trailerUrl || movie?.trailer;

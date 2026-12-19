@@ -1,13 +1,15 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import Artwork from "../components/brand/Artwork";
 import EmptyState from "../components/EmptyState";
 import MovieGrid from "../components/MovieGrid";
 import PageHeader from "../components/PageHeader";
-import { getMovies } from "../services/api";
-import { getMoviePoster } from "../utils/movie";
+import LoadError from "../components/LoadError";
+import { GenresSkeleton, SlowNotice } from "../components/Skeletons";
+import useMovies from "../hooks/useMovies";
+import { getMoviePoster, getPosterSmall } from "../utils/movie";
 
 const genres = [
     {
@@ -112,57 +114,8 @@ const movieMatchesGenre = (movie, selectedGenre) => {
 };
 
 function Genres() {
-    const [movies, setMovies] = useState([]);
+    const { movies, isLoading: loading, error, retry } = useMovies();
     const [selectedGenre, setSelectedGenre] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    // Load movies from your backend.
-    useEffect(() => {
-        let cancelled = false;
-
-        const loadMovies = async () => {
-            try {
-                setLoading(true);
-                setError("");
-
-                const response = await getMovies();
-
-                const movieList = Array.isArray(response)
-                    ? response
-                    : response?.movies ||
-                    response?.data?.movies ||
-                    response?.data ||
-                    [];
-
-                if (!Array.isArray(movieList)) {
-                    throw new Error("Unable to load movies.");
-                }
-
-                if (!cancelled) {
-                    setMovies(movieList);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setError(
-                        err.response?.data?.message ||
-                        err.message ||
-                        "Unable to load movies. Please try again."
-                    );
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        loadMovies();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     // Get movies belonging to the selected genre.
     const filteredMovies = useMemo(() => {
@@ -235,23 +188,14 @@ function Genres() {
 
             {/* LOADING */}
             {loading && (
-                <div className="flex min-h-[250px] items-center justify-center">
-                    <div className="text-center">
-                        <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-gray-700 border-t-sky-400" />
-
-                        <p className="mt-4 text-sm text-gray-400">
-                            Loading movies...
-                        </p>
-                    </div>
-                </div>
+                <>
+                    <GenresSkeleton />
+                    <SlowNotice className="mt-6" />
+                </>
             )}
 
             {/* ERROR */}
-            {!loading && error && (
-                <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-5">
-                    <p className="text-sm text-red-300">{error}</p>
-                </div>
-            )}
+            {error && <LoadError message={error} onRetry={retry} />}
 
             {/* GENRE GRID */}
             {!loading && !error && !selectedGenre && (
@@ -283,7 +227,7 @@ function Genres() {
                                         key={movie._id || movie.id}
                                         className={`aspect-[2/3] h-full ${index > 0 ? "hidden sm:block" : ""}`}
                                     >
-                                        <Artwork src={getMoviePoster(movie)} title={movie.title} alt="" showTitle={false} />
+                                        <Artwork src={getPosterSmall(movie)} fallbackSrc={getMoviePoster(movie)} title={movie.title} alt="" showTitle={false} />
                                     </span>
                                 ))}
                             </span>

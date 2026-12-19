@@ -10,15 +10,10 @@ import {
     ThumbsUp,
     ThumbsDown,
     Share2,
-    Star,
-    Clock,
-    Megaphone,
     Play,
 } from "lucide-react";
 
 import MovieRow from "../components/MovieRow";
-import Artwork from "../components/brand/Artwork";
-import { CrownMark } from "../components/brand/Logo";
 import { BRAND } from "../brand";
 
 import {
@@ -30,7 +25,7 @@ import useWatchlist from "../hooks/useWatchlist";
 import {
     getGenres,
     getMovieArray,
-    getMovieImage,
+    getMovieBackdrop,
     getMovieKey,
     getMovieTrailer,
     getYear,
@@ -40,9 +35,37 @@ import {
 } from "../utils/movie";
 import MovieInfoPanel from "../components/movie-details/MovieInfoPanel";
 import AuthPromptModal from "../components/movie-details/AuthPromptModal";
+import MovieBackdrop from "../components/movie-details/MovieBackdrop";
+import TrailerDialog from "../components/movie-details/TrailerDialog";
 
-function MovieDetails() {
-    const { id } = useParams();
+const TABS = [
+    { id: "related", label: "Related" },
+    { id: "details", label: "Details" },
+];
+
+// Round button with its name underneath.
+function ActionButton({ icon: Icon, label, isOn, onClick }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-pressed={isOn}
+            className="group flex w-16 flex-col items-center gap-2 whitespace-nowrap text-[13px] text-gray-200 sm:w-[4.5rem] sm:text-sm hover:text-white"
+        >
+            <span
+                className={`flex h-12 w-12 items-center justify-center rounded-full group-hover:bg-white group-hover:text-crown-ink ${isOn
+                    ? "bg-white text-crown-ink"
+                    : "bg-crown-line/80 text-white"
+                    }`}
+            >
+                <Icon size={21} />
+            </span>
+            {label}
+        </button>
+    );
+}
+
+function MovieDetails({ id }) {
     const navigate = useNavigate();
 
     const [movie, setMovie] = useState(null);
@@ -60,6 +83,21 @@ function MovieDetails() {
     const [checkingSubscription, setCheckingSubscription] = useState(false);
 
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [showTrailer, setShowTrailer] = useState(false);
+    const [activeTab, setActiveTab] = useState("related");
+
+    // Opening another movie from the list should start at the top.
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }, []);
+
+    const handleTabKeys = (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+        const next = activeTab === "related" ? "details" : "related";
+        setActiveTab(next);
+        document.getElementById(`tab-${next}`)?.focus();
+    };
 
     // ==================================================
     // CHECK SUBSCRIPTION WHEN PAGE LOADS
@@ -315,14 +353,9 @@ function MovieDetails() {
     // MOVIE DATA
     // ==================================================
 
-    const backdrop = movie ? getMovieImage(movie) : "";
     const trailer = movie ? getMovieTrailer(movie) : "";
     const genres = movie ? getGenres(movie) : "";
     const year = movie ? getYear(movie) : null;
-
-    const detailsGenres = movie
-        ? toList(movie.genres || movie.genre)
-        : [];
 
     const directors = movie
         ? toList(movie.directors || movie.director)
@@ -334,29 +367,30 @@ function MovieDetails() {
 
     const castMembers = movie ? toList(movie.cast) : [];
 
-    const isSeries =
-        Boolean(movie?.seasons) ||
-        Boolean(movie?.seasonCount) ||
-        Boolean(movie?.numberOfSeasons) ||
-        movie?.type?.toLowerCase?.().includes("series");
-
     const relatedMovies = allMovies.filter(
         (item) => getMovieKey(item) !== movieKey
     );
 
+    // Movies sharing a genre with this one come first.
+    const genreNames = movie ? toList(movie.genres || movie.genre) : [];
+    const sharesGenre = (item) =>
+        toList(item.genres || item.genre).some((name) => genreNames.includes(name));
+
+    const similarMovies = relatedMovies.filter(sharesGenre);
+    const otherMovies = relatedMovies.filter((item) => !sharesGenre(item));
 
     const primeButtonText = isStartingPrime
         ? "Please wait…"
         : hasActiveSubscription
-            ? "Play"
-            : "Subscribe";
+            ? "Watch now"
+            : "Subscribe to watch";
 
     // ==================================================
     // RENDER
     // ==================================================
 
     return (
-        <div className="min-h-screen overflow-x-hidden bg-[#0d0907] text-white">
+        <div className="min-h-screen overflow-x-hidden bg-crown-ink text-white">
 
             {loading ? (
                 <main className="flex min-h-[70vh] items-center justify-center px-5">
@@ -370,7 +404,7 @@ function MovieDetails() {
                 </main>
             ) : error || !movie ? (
                 <main className="flex min-h-[70vh] flex-col items-center justify-center px-5 text-center">
-                    <h1 className="text-2xl font-bold">
+                    <h1 className="font-display text-5xl font-extrabold">
                         Movie unavailable
                     </h1>
 
@@ -381,301 +415,178 @@ function MovieDetails() {
                     <button
                         type="button"
                         onClick={() => navigate("/")}
-                        className="mt-6 rounded-md bg-sky-600 px-5 py-3 font-semibold hover:bg-sky-500"
+                        className="mt-6 rounded-md bg-crown-coral px-5 py-3 font-bold text-crown-ink hover:bg-crown-coral-hi"
                     >
-                        Return Home
+                        Go to home
                     </button>
                 </main>
             ) : (
                 <>
-                    {/* CINEMATIC MOVIE HERO */}
-
-                    <main className="relative overflow-hidden bg-[#0d0907]">
-                        <div className="absolute inset-0">
-                            <Artwork
-                                src={backdrop}
+                    <main>
+                        <section
+                            aria-label={movie.title}
+                            className="relative mt-12 flex min-h-[calc(100svh-3rem)] w-full overflow-hidden sm:mt-14 md:min-h-[clamp(560px,48vw,800px)] lg:mt-16"
+                        >
+                            <MovieBackdrop
                                 title={movie.title}
-                                alt=""
-                                showTitle={false}
-                                loading="eager"
-                                imgClassName="absolute inset-0 h-full w-full object-cover object-[62%_center] sm:object-center"
+                                image={getMovieBackdrop(movie)}
+                                isWide={Boolean(movie.backdrop || movie.banner)}
+                                trailer={trailer}
+                                isPaused={showTrailer || showAuthModal}
                             />
-                        </div>
 
-                        <div className="absolute inset-0 bg-black/30" />
-                        <div className="absolute inset-0 bg-linear-to-r from-[#0d0907] via-[#0d0907]/85 to-[#0d0907]/25" />
-                        <div className="absolute inset-0 bg-linear-to-t from-[#0d0907] via-[#0d0907]/20 to-black/40" />
-
-                        <div className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-14 pt-20 sm:px-7 sm:pt-24 lg:px-10 lg:pt-28">
                             <button
                                 type="button"
                                 onClick={() => navigate(-1)}
-                                className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-sm text-white/85 backdrop-blur transition hover:border-crown-gold/60 hover:text-white"
+                                className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-md bg-crown-ink/80 px-3 py-2 font-medium text-white hover:text-crown-coral sm:left-6 md:bg-transparent md:pl-0 lg:left-12"
                             >
-                                <ArrowLeft size={17} />
+                                <ArrowLeft size={20} />
                                 Back
                             </button>
 
-                            <h1 className="max-w-4xl wrap-break-words font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-crown-cream drop-shadow-lg sm:text-5xl lg:text-7xl">
-                                {movie.title}
-                            </h1>
+                            <div className="relative z-10 flex w-full flex-col justify-end px-4 pb-8 pt-40 sm:px-6 md:justify-center md:pb-10 md:pt-20 lg:px-12">
+                                <div className="max-w-xl">
+                                    <h1 className="wrap-break-words font-display text-6xl font-extrabold leading-[0.88] text-white sm:text-7xl lg:text-8xl">
+                                        {movie.title}
+                                    </h1>
 
-                            <div className="mt-8 grid grid-cols-1 items-start gap-7 sm:mt-10 md:grid-cols-[minmax(280px,370px)_minmax(0,1fr)] md:gap-7 lg:gap-10">
-                                {/* MOVIE ACTIONS */}
+                                    <p className="mt-4 line-clamp-4 max-w-[54ch] text-lg leading-7 text-gray-100">
+                                        {movie.description || "No description is available for this movie yet."}
+                                    </p>
 
-                                <div className="min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                                        {trailer && (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    window.open(
-                                                        trailer,
-                                                        "_blank",
-                                                        "noopener,noreferrer"
-                                                    )
-                                                }
-                                                title="Watch trailer"
-                                                aria-label="Watch trailer"
-                                                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/25 bg-black/30 backdrop-blur transition hover:border-crown-gold hover:text-crown-gold sm:h-12 sm:w-12"
-                                            >
-                                                <Clapperboard size={21} />
-                                            </button>
+                                    <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-gray-200">
+                                        {Number(movie.rating) > 0 && (
+                                            <span>{Number(movie.rating).toFixed(1)} out of 10</span>
                                         )}
+                                        {year && <span>{year}</span>}
+                                        {movie.duration && <span>{movie.duration} min</span>}
+                                        {genres && <span>{genres}</span>}
+                                    </p>
 
-                                        <button
-                                            type="button"
-                                            onClick={handleToggleWatchlist}
-                                            title={isSaved ? "Remove from Watchlist" : "Add to Watchlist"}
-                                            aria-label={isSaved ? "Remove from watchlist" : "Add to watchlist"}
-                                            aria-pressed={isSaved}
-                                            className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/25 bg-black/30 backdrop-blur transition hover:border-crown-gold hover:text-crown-gold sm:h-12 sm:w-12"
-                                        >
-                                            {isSaved ? (
-                                                <Check size={23} className="text-sky-300" />
-                                            ) : (
-                                                <Plus size={27} />
-                                            )}
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setReaction((current) =>
-                                                    current === "like" ? null : "like"
-                                                )
-                                            }
-                                            aria-label="Like this movie"
-                                            aria-pressed={reaction === "like"}
-                                            className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition sm:h-12 sm:w-12 ${reaction === "like"
-                                                    ? "border-sky-400 bg-sky-400/20 text-sky-300"
-                                                    : "border-white/25 bg-black/30 hover:border-crown-gold hover:text-crown-gold"
-                                                }`}
-                                        >
-                                            <ThumbsUp size={22} />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setReaction((current) =>
-                                                    current === "dislike" ? null : "dislike"
-                                                )
-                                            }
-                                            aria-label="Dislike this movie"
-                                            aria-pressed={reaction === "dislike"}
-                                            className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition sm:h-12 sm:w-12 ${reaction === "dislike"
-                                                    ? "border-sky-400 bg-sky-400/20 text-sky-300"
-                                                    : "border-white/25 bg-black/30 hover:border-crown-gold hover:text-crown-gold"
-                                                }`}
-                                        >
-                                            <ThumbsDown size={22} />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={handleShare}
-                                            title="Share"
-                                            aria-label="Share movie"
-                                            className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/25 bg-black/30 backdrop-blur transition hover:border-crown-gold hover:text-crown-gold sm:h-12 sm:w-12"
-                                        >
-                                            <Share2 size={22} />
-                                        </button>
-                                    </div>
-
-                                    {/* PRIME SUBSCRIPTION / WATCH BUTTON */}
+                                    <p className="mt-5 flex items-center gap-2 font-semibold text-white">
+                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-crown-coral text-crown-ink">
+                                            <Check size={14} strokeWidth={3.5} />
+                                        </span>
+                                        {hasActiveSubscription
+                                            ? `Included with your ${BRAND.planName}`
+                                            : `Watch with ${BRAND.planName}, ${BRAND.planPrice} for ${BRAND.planPeriod}`}
+                                    </p>
 
                                     <button
                                         type="button"
                                         onClick={handlePrimeClick}
                                         disabled={isStartingPrime || checkingSubscription}
-                                        className="group mt-5 flex min-h-[68px] w-full items-center justify-between gap-3 overflow-hidden rounded-2xl bg-linear-to-r from-crown-gold-hi via-crown-gold to-[#e08a2c] px-4 py-3 text-crown-ink shadow-xl shadow-crown-gold/20 transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
+                                        className="mt-4 flex min-h-14 w-full items-center justify-center gap-3 rounded-md bg-crown-coral px-8 text-lg font-bold text-crown-ink hover:bg-crown-coral-hi disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-72"
                                     >
-                                        <span className="flex items-center gap-3">
-                                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-crown-ink">
-                                                {hasActiveSubscription ? (
-                                                    <Play size={18} className="text-crown-gold" fill="currentColor" />
-                                                ) : (
-                                                    <CrownMark className="h-6 w-6" />
-                                                )}
-                                            </span>
-                                            <span className="text-left">
-                                                <span className="block text-lg font-extrabold leading-5">
-                                                    {hasActiveSubscription ? "Watch now" : BRAND.planName}
-                                                </span>
-                                                <span className="block text-xs font-semibold text-crown-ink/70">
-                                                    {hasActiveSubscription
-                                                        ? "Included with your pass"
-                                                        : `${BRAND.planPrice} / ${BRAND.planPeriod}`}
-                                                </span>
-                                            </span>
-                                        </span>
-
-                                        <span className="rounded-full bg-crown-ink/90 px-3.5 py-1.5 text-right text-xs font-bold text-crown-gold sm:text-sm">
-                                            {checkingSubscription
-                                                ? "Checking…"
-                                                : primeButtonText}
-                                        </span>
+                                        {hasActiveSubscription && <Play size={20} fill="currentColor" />}
+                                        {checkingSubscription ? "Checking your pass…" : primeButtonText}
                                     </button>
 
-                                    <p className="mt-2.5 text-xs text-white/60">
-                                        {hasActiveSubscription
-                                            ? "Your Crown Pass gives you access to the full catalogue."
-                                            : `Unlimited movies for ${BRAND.planPeriod}. Cancel anytime.`}
-                                    </p>
-                                </div>
-
-                                {/* HERO DESCRIPTION */}
-
-                                <div className="min-w-0 pt-0 md:pt-1">
-                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                                        <span className="rounded-full border border-crown-gold/50 px-3 py-1 text-[11px] font-bold tracking-[0.2em] text-crown-gold">
-                                            {isSeries ? "SERIES" : "MOVIE"}
-                                        </span>
-
-                                        <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#5fd39b]">
-                                            <Megaphone size={18} />
-                                            {isSeries
-                                                ? "Explore the series"
-                                                : `Included with ${BRAND.planName}`}
-                                        </span>
+                                    <div className="-ml-2 mt-6 flex flex-wrap gap-y-4 sm:gap-x-1">
+                                        {trailer && (
+                                            <ActionButton
+                                                icon={Clapperboard}
+                                                label="Trailer"
+                                                onClick={() => setShowTrailer(true)}
+                                            />
+                                        )}
+                                        <ActionButton
+                                            icon={isSaved ? Check : Plus}
+                                            label="My List"
+                                            isOn={isSaved}
+                                            onClick={handleToggleWatchlist}
+                                        />
+                                        <ActionButton
+                                            icon={ThumbsUp}
+                                            label="Like"
+                                            isOn={reaction === "like"}
+                                            onClick={() =>
+                                                setReaction((current) => (current === "like" ? null : "like"))
+                                            }
+                                        />
+                                        <ActionButton
+                                            icon={ThumbsDown}
+                                            label="Not for me"
+                                            isOn={reaction === "dislike"}
+                                            onClick={() =>
+                                                setReaction((current) => (current === "dislike" ? null : "dislike"))
+                                            }
+                                        />
+                                        <ActionButton icon={Share2} label="Share" onClick={handleShare} />
                                     </div>
-
-                                    <p className="mt-5 max-w-4xl text-sm font-semibold leading-6 tracking-wide text-white/95 sm:text-base sm:leading-7">
-                                        {movie.description || "Discover this title on CrownMovie."}
-                                    </p>
-
-                                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80">
-                                        {genres && (
-                                            <span className="font-semibold text-white underline decoration-white/50 underline-offset-4">
-                                                {genres}
-                                            </span>
-                                        )}
-
-                                        {year && <span>{year}</span>}
-
-                                        {movie.duration && (
-                                            <span>{movie.duration} min</span>
-                                        )}
-
-                                        {movie.rating != null && movie.rating !== "" && (
-                                            <span className="flex items-center gap-1.5">
-                                                <Star
-                                                    size={15}
-                                                    fill="currentColor"
-                                                    className="text-yellow-400"
-                                                />
-                                                {Number.isFinite(Number(movie.rating))
-                                                    ? Number(movie.rating).toFixed(1)
-                                                    : movie.rating}
-                                            </span>
-                                        )}
-
-                                        {movie.seasonCount && (
-                                            <span>{movie.seasonCount} seasons</span>
-                                        )}
-                                    </div>
-
-                                    {(movie.director || movie.cast) && (
-                                        <p className="mt-5 text-sm leading-6 text-white/65">
-                                            {movie.director && (
-                                                <>
-                                                    Director:{" "}
-                                                    <span className="font-semibold text-white/90">
-                                                        {toList(movie.director).join(", ") || movie.director}
-                                                    </span>
-                                                </>
-                                            )}
-
-                                            {movie.director && movie.cast && (
-                                                <span className="mx-2">•</span>
-                                            )}
-
-                                            {movie.cast && (
-                                                <>
-                                                    Cast:{" "}
-                                                    <span className="font-semibold text-white/90">
-                                                        {toList(movie.cast).join(", ")}
-                                                    </span>
-                                                </>
-                                            )}
-                                        </p>
-                                    )}
-
-                                    <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-                                        {(movie.contentRating || movie.ageRating) && (
-                                            <span className="rounded bg-white/20 px-2 py-1">
-                                                {movie.contentRating || movie.ageRating}
-                                            </span>
-                                        )}
-
-                                        {movie.language && (
-                                            <span className="rounded bg-white/20 px-2 py-1">
-                                                {movie.language}
-                                            </span>
-                                        )}
-
-                                        {movie.closedCaptions && (
-                                            <span className="rounded bg-white/20 px-2 py-1">
-                                                CC
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    {movie.duration && (
-                                        <p className="mt-4 flex items-center gap-2 text-xs text-white/60 md:hidden">
-                                            <Clock size={14} />
-                                            Runtime: {movie.duration} minutes
-                                        </p>
-                                    )}
                                 </div>
                             </div>
+                        </section>
+
+                        {/* RELATED AND DETAILS TABS */}
+
+                        <div
+                            role="tablist"
+                            aria-label="More about this movie"
+                            onKeyDown={handleTabKeys}
+                            className="mt-4 flex gap-8 px-4 sm:px-6 lg:px-12"
+                        >
+                            {TABS.map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    id={`tab-${tab.id}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={activeTab === tab.id}
+                                    aria-controls={`panel-${tab.id}`}
+                                    tabIndex={activeTab === tab.id ? 0 : -1}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`border-b-[3px] pb-2 text-xl font-bold ${activeTab === tab.id
+                                        ? "border-crown-coral text-white"
+                                        : "border-transparent text-crown-muted hover:text-white"
+                                        }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div
+                            id={`panel-${activeTab}`}
+                            role="tabpanel"
+                            aria-labelledby={`tab-${activeTab}`}
+                            className="min-h-80 py-6"
+                        >
+                            {activeTab === "related" ? (
+                                <>
+                                    <MovieRow title="More like this" movies={similarMovies} />
+                                    <MovieRow title="More movies" movies={otherMovies} />
+
+                                    {relatedMovies.length === 0 && (
+                                        <p className="px-4 text-crown-muted sm:px-6 lg:px-12">
+                                            There are no other movies yet.
+                                        </p>
+                                    )}
+                                </>
+                            ) : (
+                                <div className="px-4 sm:px-6 lg:px-12">
+                                    <MovieInfoPanel
+                                        movie={movie}
+                                        genres={genres}
+                                        year={year}
+                                        directors={directors}
+                                        producers={producers}
+                                        cast={castMembers}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </main>
-
-                    {/* MORE MOVIES */}
-
-                    {relatedMovies.length > 0 && (
-                        <div className="relative z-10 bg-[#0d0907] pb-8 pt-3">
-                            <MovieRow
-                                title="More Movies to Explore"
-                                movies={relatedMovies}
-                            />
-                        </div>
-                    )}
-
-                    <MovieInfoPanel
-                        movie={movie}
-                        genres={detailsGenres}
-                        year={year}
-                        directors={directors}
-                        producers={producers}
-                        cast={castMembers}
-                    />
                 </>
             )}
 
-            
+            {showTrailer && (
+                <TrailerDialog
+                    title={movie.title}
+                    src={trailer}
+                    onClose={() => setShowTrailer(false)}
+                />
+            )}
 
             {showAuthModal && (
                 <AuthPromptModal
@@ -683,11 +594,14 @@ function MovieDetails() {
                     onClose={() => setShowAuthModal(false)}
                 />
             )}
-
-
-
         </div>
     );
 }
 
-export default MovieDetails;
+// Start fresh for each movie, so the open tab and likes don't carry over.
+function MovieDetailsPage() {
+    const { id } = useParams();
+    return <MovieDetails key={id} id={id} />;
+}
+
+export default MovieDetailsPage;

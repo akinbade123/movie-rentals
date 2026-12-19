@@ -44,10 +44,9 @@ function Sidebar({ isOpen, setIsOpen, setIsLoggedIn }) {
           z-50
           w-64
           h-screen
-          bg-[#1d160f]
+          bg-crown-surface
           text-white
-          border-r border-[#3d2f24]
-          p-5
+                    p-5
           flex
           flex-col
           transition-transform
@@ -56,12 +55,11 @@ function Sidebar({ isOpen, setIsOpen, setIsLoggedIn }) {
           lg:translate-x-0
         `}
             >
-                <div className="kente-stripe absolute inset-x-0 top-0 h-1" aria-hidden="true" />
 
                 <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="lg:hidden absolute right-2 top-3 flex items-center justify-center w-8 h-8 rounded-md text-gray-400 hover:text-white hover:bg-[#2a2018] transition"
+                    className="lg:hidden absolute right-2 top-3 flex items-center justify-center w-8 h-8 rounded-md text-gray-400 hover:text-white hover:bg-crown-raised transition"
                     aria-label="Close sidebar"
                 >
                     <X size={20} />
@@ -69,13 +67,9 @@ function Sidebar({ isOpen, setIsOpen, setIsLoggedIn }) {
 
                 <div className="mb-10 mt-2 overflow-hidden">
                     <Logo />
-
-                    <p className="text-xs text-gray-500 mt-2">
-                        Movie management
-                    </p>
                 </div>
 
-                <nav className="space-y-2">
+                <nav className="space-y-1">
                     {NAV_ITEMS.map((item) => (
                         <SidebarItem
                             key={item.to}
@@ -87,15 +81,15 @@ function Sidebar({ isOpen, setIsOpen, setIsLoggedIn }) {
                     ))}
                 </nav>
 
-                <div className="mt-auto pt-6 border-t border-[#3d2f24]">
+                <div className="mt-auto pt-6 border-t border-crown-line">
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-md text-gray-300 hover:bg-[#2a2018] hover:text-white transition text-left"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-md text-gray-300 hover:bg-crown-raised hover:text-white transition text-left"
                     >
                         <LogOut size={20} />
 
-                        <span>Logout</span>
+                        <span>Sign out</span>
                     </button>
                 </div>
             </aside>

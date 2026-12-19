@@ -8,11 +8,11 @@ function AuthPromptModal({ movie, onClose }) {
 
     return (
         <div
-            className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 px-4"
             onClick={onClose}
         >
             <div
-                className="relative w-full max-w-md rounded-xl border border-white/10 bg-[#1d160f] p-6 shadow-2xl sm:p-8"
+                className="relative w-full max-w-md rounded-md bg-crown-surface p-6 sm:p-8"
                 onClick={(event) => event.stopPropagation()}
             >
                 <button
@@ -24,15 +24,13 @@ function AuthPromptModal({ movie, onClose }) {
                     <X size={20} />
                 </button>
 
-                <div className="mb-6 text-center">
+                <div className="mb-6 pr-8">
                     <h2 className="text-2xl font-bold text-white">
-                        Join CrownMovie
+                        Sign in to subscribe
                     </h2>
 
                     <p className="mt-3 text-sm leading-6 text-gray-400">
-                        Sign in to your account or create a new
-                        account to subscribe and enjoy movies
-                        on CrownMovie.
+                        You need an account before you can buy a pass and watch this movie.
                     </p>
                 </div>
 
@@ -51,9 +49,9 @@ function AuthPromptModal({ movie, onClose }) {
                             },
                         });
                     }}
-                    className="w-full rounded-lg bg-[#f5b81c] px-5 py-3 font-bold text-crown-ink transition hover:bg-[#d99a0b]"
+                    className="w-full rounded-md bg-crown-coral px-5 py-3 font-bold text-crown-ink transition hover:bg-crown-coral-hi"
                 >
-                    Sign In
+                    Sign in
                 </button>
 
                 {/* CREATE ACCOUNT */}
@@ -71,9 +69,9 @@ function AuthPromptModal({ movie, onClose }) {
                             },
                         });
                     }}
-                    className="mt-3 w-full rounded-lg border border-white/30 px-5 py-3 font-semibold text-white transition hover:bg-white/10"
+                    className="mt-3 w-full rounded-md bg-crown-raised px-5 py-3 font-semibold text-white hover:bg-crown-line"
                 >
-                    Create Account
+                    Create account
                 </button>
 
                 <button

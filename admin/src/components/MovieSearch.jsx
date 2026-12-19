@@ -13,7 +13,7 @@ function MovieSearch({ search, setSearch }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search movies..."
-                className="w-full h-11 bg-[#2a2018] border border-[#3d2f24] rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] transition"
+                className="w-full h-11 bg-crown-raised border border-crown-line rounded-md pl-10 pr-4 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral transition"
             />
         </div>
     );

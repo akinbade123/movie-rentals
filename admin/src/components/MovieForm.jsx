@@ -348,10 +348,10 @@ function MovieForm({
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#1d160f] border border-[#3d2f24] rounded-lg shadow-2xl"
+                className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-crown-surface border border-crown-line rounded-lg"
             >
                 {/* Header */}
-                <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-4 bg-[#1d160f] border-b border-[#3d2f24]">
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-4 bg-crown-surface border-b border-crown-line">
                     <div className="min-w-0">
                         <h2 className="text-lg sm:text-xl font-semibold text-white">
                             {hasSavedMovie ? "Edit Movie" : "Add Movie"}
@@ -368,7 +368,7 @@ function MovieForm({
                         type="button"
                         onClick={onCancel}
                         disabled={isSubmitting}
-                        className="flex items-center justify-center w-9 h-9 rounded-md text-gray-400 hover:text-white hover:bg-[#2a2018] transition shrink-0 disabled:opacity-50"
+                        className="flex items-center justify-center w-9 h-9 rounded-md text-gray-400 hover:text-white hover:bg-crown-raised transition shrink-0 disabled:opacity-50"
                         aria-label="Close"
                     >
                         <X size={20} />
@@ -403,7 +403,7 @@ function MovieForm({
                                     onChange={handleChange}
                                     required
                                     placeholder="Enter movie title"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
 
@@ -419,7 +419,7 @@ function MovieForm({
                                     onChange={handleChange}
                                     required
                                     placeholder="Enter director"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
 
@@ -435,7 +435,7 @@ function MovieForm({
                                     onChange={handleChange}
                                     required
                                     placeholder="2026"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
 
@@ -451,7 +451,7 @@ function MovieForm({
                                     onChange={handleChange}
                                     required
                                     placeholder="Minutes"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
 
@@ -470,7 +470,7 @@ function MovieForm({
                                     step="0.1"
                                     required
                                     placeholder="8.5"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
 
@@ -486,7 +486,7 @@ function MovieForm({
                                     onChange={handleChange}
                                     required
                                     placeholder="English"
-                                    className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c]"
+                                    className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral"
                                 />
                             </div>
                         </div>
@@ -504,7 +504,7 @@ function MovieForm({
                                 required
                                 rows={5}
                                 placeholder="Enter movie description"
-                                className="w-full rounded-md bg-[#0d0907] border border-[#3d2f24] px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] resize-none"
+                                className="w-full rounded-md bg-crown-ink border border-crown-line px-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-crown-coral resize-none"
                             />
                         </div>
 
@@ -541,7 +541,7 @@ function MovieForm({
                                     onClick={() =>
                                         posterInputRef.current?.click()
                                     }
-                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-gray-300 hover:text-white hover:border-[#f5b81c] transition"
+                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-crown-raised border border-crown-line text-gray-300 hover:text-white hover:border-crown-coral transition"
                                 >
                                     <ImagePlus size={16} />
                                     Choose Poster
@@ -552,7 +552,7 @@ function MovieForm({
                                         <img
                                             src={posterPreview}
                                             alt="Poster preview"
-                                            className="w-32 h-44 object-cover rounded-md border border-[#3d2f24]"
+                                            className="w-32 h-44 object-cover rounded-md border border-crown-line"
                                         />
                                     </div>
                                 )}
@@ -577,14 +577,14 @@ function MovieForm({
                                     onClick={() =>
                                         trailerInputRef.current?.click()
                                     }
-                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-gray-300 hover:text-white hover:border-[#f5b81c] transition"
+                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-crown-raised border border-crown-line text-gray-300 hover:text-white hover:border-crown-coral transition"
                                 >
                                     <UploadCloud size={16} />
                                     Choose Trailer
                                 </button>
 
                                 {trailerFileName && (
-                                    <div className="mt-3 flex items-center gap-2 text-xs text-[#ffd04f]">
+                                    <div className="mt-3 flex items-center gap-2 text-xs text-crown-coral-hi">
                                         <Film size={14} />
                                         <span className="truncate max-w-[220px]">
                                             {trailerFileName}
@@ -612,13 +612,13 @@ function MovieForm({
                     </div>
 
                     {/* Footer */}
-                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-[#3d2f24]">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-crown-line">
 
                         <button
                             type="button"
                             onClick={onCancel}
                             disabled={isSubmitting}
-                            className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-[#3d2f24] text-gray-400 hover:text-white hover:border-[#6b5d51] disabled:opacity-50 transition"
+                            className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-crown-line text-gray-400 hover:text-white hover:border-crown-line disabled:opacity-50 transition"
                         >
                             Cancel
                         </button>
@@ -626,7 +626,7 @@ function MovieForm({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-[#f5b81c] text-crown-ink hover:bg-[#e0a10f] disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+                            className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-crown-coral text-crown-ink hover:bg-crown-coral-hi disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? (
                                 <>

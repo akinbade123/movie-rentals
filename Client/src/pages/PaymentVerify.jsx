@@ -68,7 +68,7 @@ function PaymentVerify() {
                 ) {
                     throw new Error(
                         paymentResult?.message ||
-                        "Payment verification failed."
+                        "We couldn't confirm your payment."
                     );
                 }
 
@@ -132,14 +132,14 @@ function PaymentVerify() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#0d0907] px-4">
-            <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1d160f] p-8 text-center shadow-2xl">
+        <div className="flex min-h-screen items-center justify-center bg-crown-ink px-4">
+            <div className="w-full max-w-md rounded-md bg-crown-surface p-8">
 
                 {status === "verifying" && (
                     <>
                         <LoaderCircle
                             size={60}
-                            className="mx-auto mb-5 animate-spin text-[#f5b81c]"
+                            className="mb-5 animate-spin text-crown-coral"
                         />
 
                         <h1 className="text-2xl font-bold text-white">
@@ -152,11 +152,11 @@ function PaymentVerify() {
                     <>
                         <CheckCircle
                             size={65}
-                            className="mx-auto mb-5 text-green-500"
+                            className="mb-5 text-crown-ice"
                         />
 
                         <h1 className="text-2xl font-bold text-white">
-                            Payment successful!
+                            Payment successful
                         </h1>
                     </>
                 )}
@@ -165,7 +165,7 @@ function PaymentVerify() {
                     <>
                         <XCircle
                             size={65}
-                            className="mx-auto mb-5 text-red-500"
+                            className="mb-5 text-red-500"
                         />
 
                         <h1 className="text-2xl font-bold text-white">
@@ -182,9 +182,9 @@ function PaymentVerify() {
                     <button
                         type="button"
                         onClick={handleWatchNow}
-                        className="mt-7 w-full rounded-lg bg-[#f5b81c] px-6 py-3 font-semibold text-crown-ink transition hover:bg-[#d99a0b]"
+                        className="mt-7 w-full rounded-md bg-crown-coral px-6 py-3 font-semibold text-crown-ink transition hover:bg-crown-coral-hi"
                     >
-                        {movieId ? "Watch Now" : "Return Home"}
+                        {movieId ? "Watch now" : "Go to home"}
                     </button>
                 )}
 
@@ -192,9 +192,9 @@ function PaymentVerify() {
                     <button
                         type="button"
                         onClick={() => navigate("/", { replace: true })}
-                        className="mt-7 w-full rounded-lg bg-[#f5b81c] px-6 py-3 font-semibold text-crown-ink transition hover:bg-[#d99a0b]"
+                        className="mt-7 w-full rounded-md bg-crown-coral px-6 py-3 font-semibold text-crown-ink transition hover:bg-crown-coral-hi"
                     >
-                        Return Home
+                        Go to home
                     </button>
                 )}
             </div>

@@ -33,35 +33,28 @@ function Login({ setIsLoggedIn }) {
     };
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-[#0d0907] flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-            <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-crown-gold/15 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-48 -right-40 h-[560px] w-[560px] rounded-full bg-crown-clay/15 blur-3xl" aria-hidden="true" />
+        <div className="relative min-h-screen overflow-hidden bg-crown-ink flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
 
             <div className="relative w-full max-w-sm sm:max-w-md">
 
-                <div className="text-center mb-6 sm:mb-8">
+                <div className="mb-6">
                     <h1>
                         <Logo size="lg" />
                     </h1>
-
-                    <p className="text-gray-500 text-xs sm:text-sm mt-3">
-                        Movie management
-                    </p>
                 </div>
 
                 <form
                     onSubmit={handleLogin}
-                    className="overflow-hidden bg-[#1d160f]/90 border border-[#3d2f24] rounded-2xl shadow-2xl shadow-black/60 backdrop-blur"
+                    className="overflow-hidden bg-crown-surface rounded-md"
                 >
-                    <div className="kente-stripe h-1 w-full" aria-hidden="true" />
                     <div className="p-5 sm:p-7 lg:p-8">
                     <div className="mb-6">
-                        <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
-                            Admin Login
+                        <h2 className="text-2xl font-bold text-white">
+                            Sign in
                         </h2>
 
                         <p className="text-gray-400 text-xs sm:text-sm mt-2 leading-5">
-                            Sign in to manage your movie platform.
+                            Use your admin account.
                         </p>
                     </div>
 
@@ -81,7 +74,7 @@ function Login({ setIsLoggedIn }) {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="Enter your email"
-                                className="w-full h-12 bg-[#2a2018] border border-[#3d2f24] rounded-md py-3 pl-10 pr-4 text-sm sm:text-base text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] transition"
+                                className="w-full h-12 bg-crown-raised border border-crown-line rounded-md py-3 pl-10 pr-4 text-sm sm:text-base text-white placeholder-gray-500 outline-none focus:border-crown-coral transition"
                             />
                         </div>
                     </div>
@@ -102,7 +95,7 @@ function Login({ setIsLoggedIn }) {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Enter your password"
-                                className="w-full h-12 bg-[#2a2018] border border-[#3d2f24] rounded-md py-3 pl-10 pr-4 text-sm sm:text-base text-white placeholder-gray-500 outline-none focus:border-[#f5b81c] transition"
+                                className="w-full h-12 bg-crown-raised border border-crown-line rounded-md py-3 pl-10 pr-4 text-sm sm:text-base text-white placeholder-gray-500 outline-none focus:border-crown-coral transition"
                             />
                         </div>
                     </div>
@@ -119,16 +112,12 @@ function Login({ setIsLoggedIn }) {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full h-12 bg-[#f5b81c] hover:bg-[#e0a10f] active:bg-[#d18a0c] disabled:opacity-60 disabled:cursor-not-allowed text-crown-ink text-sm sm:text-base font-bold rounded-full shadow-lg shadow-crown-gold/20 transition"
+                        className="w-full h-12 bg-crown-coral hover:bg-crown-coral-hi active:bg-crown-coral-lo disabled:opacity-60 disabled:cursor-not-allowed text-crown-ink text-sm sm:text-base font-bold rounded-md transition"
                     >
-                        {isSubmitting ? "Signing In..." : "Sign In"}
+                        {isSubmitting ? "Signing in..." : "Sign in"}
                     </button>
                     </div>
                 </form>
-
-                <p className="text-center text-gray-600 text-xs mt-5">
-                    Admin access only
-                </p>
 
             </div>
         </div>

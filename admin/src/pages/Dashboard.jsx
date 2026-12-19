@@ -102,13 +102,9 @@ function Dashboard({ setIsOpen }) {
             <Topbar setIsOpen={setIsOpen} />
 
             <div className="mb-8 mt-6">
-                <h2 className="text-2xl font-bold sm:text-3xl">
+                <h2 className="font-display text-4xl font-extrabold leading-none sm:text-5xl">
                     Dashboard
                 </h2>
-
-                <p className="mt-2 text-sm text-gray-400 sm:text-base">
-                    Manage your movie platform from here.
-                </p>
             </div>
 
             {error && (
@@ -141,25 +137,20 @@ function Dashboard({ setIsOpen }) {
                     return (
                         <div
                             key={card.title}
-                            className="rounded-lg border border-[#3d2f24] bg-[#2a2018] p-5"
+                            className="rounded-md bg-crown-surface p-5"
                         >
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-400">
+                                    <p className="text-gray-300">
                                         {card.title}
                                     </p>
 
-                                    <h3 className="mt-2 text-2xl font-bold sm:text-3xl">
+                                    <h3 className="mt-1 font-display text-6xl font-extrabold leading-none">
                                         {loading ? "..." : card.value}
                                     </h3>
                                 </div>
 
-                                <div className="rounded-lg bg-[#0d0907] p-3">
-                                    <Icon
-                                        size={22}
-                                        className="text-[#f5b81c]"
-                                    />
-                                </div>
+                                <Icon size={24} className="self-start text-crown-muted" />
                             </div>
                         </div>
                     );

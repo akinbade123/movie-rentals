@@ -34,21 +34,21 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
   const isSaving = savingMovieId === movie._id;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#3d2f24] bg-[#1d160f] p-4 sm:p-6 shadow-2xl text-white scrollbar-thin">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4 animate-fadeIn">
+      <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-md border border-crown-line bg-crown-surface p-4 sm:p-6 text-white scrollbar-thin">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 sm:right-4 sm:top-4 rounded-lg bg-[#2a2018] p-2 text-gray-400 hover:text-white transition z-10"
+          className="absolute right-3 top-3 sm:right-4 sm:top-4 rounded-lg bg-crown-raised p-2 text-gray-400 hover:text-white transition z-10"
           aria-label="Close modal"
         >
           <X size={20} />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3 border-b border-[#3d2f24] pb-3 sm:pb-4 mb-4 sm:mb-6 pr-10">
-          <Clapperboard size={22} className="text-[#f5b81c] shrink-0" />
+        <div className="flex items-center gap-3 border-b border-crown-line pb-3 sm:pb-4 mb-4 sm:mb-6 pr-10">
+          <Clapperboard size={22} className="text-crown-coral shrink-0" />
           <h3 className="text-lg sm:text-xl font-bold truncate">
             {playingMode === "trailer"
               ? "Official Trailer"
@@ -61,7 +61,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
         {/* Trailer Video Player */}
         {playingMode === "trailer" && movie.trailerUrl ? (
           <div className="space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black border border-[#3d2f24]">
+            <div className="relative aspect-video w-full overflow-hidden rounded-md bg-black border border-crown-line">
               <video
                 src={getTrailerUrl(movie.trailerUrl)}
                 controls
@@ -74,7 +74,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
             <button
               type="button"
               onClick={() => setPlayingMode(null)}
-              className="w-full rounded-lg bg-[#2a2018] py-2.5 text-xs font-semibold text-gray-300 hover:bg-[#3d2f24] hover:text-white transition"
+              className="w-full rounded-lg bg-crown-raised py-2.5 text-xs font-semibold text-gray-300 hover:bg-crown-line hover:text-white transition"
             >
               Back to Movie Details
             </button>
@@ -82,7 +82,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
         ) : playingMode === "full" && fullMovieUrl ? (
           /* Full Movie Video Player */
           <div className="space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black border border-[#3d2f24]">
+            <div className="relative aspect-video w-full overflow-hidden rounded-md bg-black border border-crown-line">
               <video
                 src={fullMovieUrl}
                 controls
@@ -96,7 +96,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
             <button
               type="button"
               onClick={() => setPlayingMode(null)}
-              className="w-full rounded-lg bg-[#2a2018] py-2.5 text-xs font-semibold text-gray-300 hover:bg-[#3d2f24] hover:text-white transition"
+              className="w-full rounded-lg bg-crown-raised py-2.5 text-xs font-semibold text-gray-300 hover:bg-crown-line hover:text-white transition"
             >
               Back to Movie Details
             </button>
@@ -104,7 +104,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
             {/* Poster */}
-            <div className="mx-auto w-32 sm:w-full aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-[#2a2018] shrink-0">
+            <div className="mx-auto w-32 sm:w-full aspect-[2/3] overflow-hidden rounded-md border border-white/10 bg-crown-raised shrink-0">
               <Artwork src={getPosterUrl(movie.poster)} title={movie.title} />
             </div>
 
@@ -118,18 +118,18 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-gray-300">
-                <span className="flex items-center gap-1 bg-[#2a2018] px-2.5 py-1 rounded-md border border-[#3d2f24]">
-                  <CalendarDays size={13} className="text-[#f5b81c]" />
+                <span className="flex items-center gap-1 bg-crown-raised px-2.5 py-1 rounded-md border border-crown-line">
+                  <CalendarDays size={13} className="text-crown-coral" />
                   {movie.releaseYear || "N/A"}
                 </span>
 
-                <span className="flex items-center gap-1 bg-[#2a2018] px-2.5 py-1 rounded-md border border-[#3d2f24]">
-                  <Globe2 size={13} className="text-[#f5b81c]" />
+                <span className="flex items-center gap-1 bg-crown-raised px-2.5 py-1 rounded-md border border-crown-line">
+                  <Globe2 size={13} className="text-crown-coral" />
                   {movie.language || "N/A"}
                 </span>
 
-                <span className="flex items-center gap-1 bg-amber-400/10 text-amber-300 px-2.5 py-1 rounded-md border border-amber-400/20 font-semibold">
-                  <Star size={13} className="fill-amber-300" />
+                <span className="flex items-center gap-1 bg-crown-ice/10 text-crown-ice px-2.5 py-1 rounded-md border border-crown-ice/20 font-semibold">
+                  <Star size={13} className="fill-crown-ice" />
                   {movie.rating ? Number(movie.rating).toFixed(1) : "N/A"}
                 </span>
               </div>
@@ -140,7 +140,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
                   <button
                     type="button"
                     onClick={() => setPlayingMode("trailer")}
-                    className="flex items-center gap-2 rounded-lg bg-[#f5b81c] px-4 py-2 text-xs font-semibold text-crown-ink hover:bg-[#e0a10f] transition shadow-md shadow-[#f5b81c]/20"
+                    className="flex items-center gap-2 rounded-lg bg-crown-coral px-4 py-2 text-xs font-semibold text-crown-ink hover:bg-crown-coral-hi transition"
                   >
                     <Play size={14} className="fill-white" />
                     Watch Trailer
@@ -152,7 +152,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
                     type="button"
                     disabled={loadingWatch}
                     onClick={handleWatchFullMovie}
-                    className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition shadow-md shadow-emerald-600/20 disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-lg bg-crown-line px-4 py-2 text-xs font-semibold text-white hover:bg-crown-raised transition disabled:opacity-50"
                   >
                     <Video size={14} />
                     {loadingWatch ? "Generating Stream..." : "Play Full Movie"}
@@ -167,14 +167,14 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
               )}
 
               {!movie.hasFullMovie && (
-                <p className="text-[11px] text-amber-400/80 italic">
+                <p className="text-xs text-crown-ice/80 italic">
                   Full movie file not uploaded yet.
                 </p>
               )}
 
               {movie.description && (
                 <div>
-                  <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                  <h4 className="text-xs font-semibold text-gray-400 mb-1">
                     Overview
                   </h4>
                   <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-h-24 overflow-y-auto">
@@ -184,18 +184,18 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
               )}
 
               {/* Quick Hero Slider Management Box */}
-              <div className="rounded-xl border border-[#3d2f24] bg-[#0d0907] p-3">
+              <div className="rounded-md border border-crown-line bg-crown-ink p-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <Star
                       size={16}
-                      className={movie.isFeatured ? "text-amber-400 fill-amber-400 shrink-0" : "text-gray-500 shrink-0"}
+                      className={movie.isFeatured ? "text-crown-ice fill-crown-ice shrink-0" : "text-gray-500 shrink-0"}
                     />
                     <div>
                       <p className="text-xs font-semibold text-white">
                         {movie.isFeatured ? "Featured in Hero" : "Not Featured"}
                       </p>
-                      <p className="text-[10px] text-gray-400">
+                      <p className="text-xs text-gray-400">
                         {movie.isFeatured
                           ? `Priority: #${movie.featuredOrder ?? 0}`
                           : "Pin to homepage hero."}
@@ -210,7 +210,7 @@ function MovieDetails({ movie, onClose, onFeaturedToggle, savingMovieId }) {
                       onClick={() => onFeaturedToggle(movie)}
                       className={`w-full sm:w-auto rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${movie.isFeatured
                           ? "bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20"
-                          : "bg-[#f5b81c] text-crown-ink hover:bg-[#e0a10f]"
+                          : "bg-crown-coral text-crown-ink hover:bg-crown-coral-hi"
                         }`}
                     >
                       {isSaving

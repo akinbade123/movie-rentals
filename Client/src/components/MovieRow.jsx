@@ -16,8 +16,6 @@ import {
     Check,
     VolumeX,
     Volume2,
-    ShoppingBag,
-    Star,
 } from "lucide-react";
 
 import { API_ORIGIN } from "../config";
@@ -149,7 +147,7 @@ function getMovieGenres(movie) {
                     : genre?.name || genre?.title
             )
             .filter(Boolean)
-            .join(" • ");
+            .join(", ");
     }
 
     if (typeof movie?.genre === "string") {
@@ -176,14 +174,6 @@ function getMovieRating(movie) {
         rating <= 10
         ? rating.toFixed(1)
         : "";
-}
-
-function isIncludedWithPrime(movie) {
-    return (
-        movie?.isPrime === true ||
-        movie?.isIncluded === true ||
-        movie?.includedWithPrime === true
-    );
 }
 
 function getMovieLink(movie) {
@@ -339,7 +329,10 @@ function MovieRow({ title = "Movies", movies = [] }) {
 
         if (!row || !card) return;
 
-        const frame = requestAnimationFrame(() => {
+        // Measure once the card has finished growing, so its full width counts.
+        const keepInView = (event) => {
+            if (event.target !== card || event.propertyName !== "width") return;
+
             const rowRect = row.getBoundingClientRect();
             const cardRect = card.getBoundingClientRect();
 
@@ -357,9 +350,11 @@ function MovieRow({ title = "Movies", movies = [] }) {
                     behavior: "smooth",
                 });
             }
-        });
+        };
 
-        return () => cancelAnimationFrame(frame);
+        card.addEventListener("transitionend", keepInView);
+
+        return () => card.removeEventListener("transitionend", keepInView);
     }, [hoveredKey]);
 
     // Scroll the movie row.
@@ -408,21 +403,20 @@ function MovieRow({ title = "Movies", movies = [] }) {
         >
             {/* ROW HEADING */}
 
-            <div className="mb-2 flex items-center justify-between gap-3 px-4 sm:mb-3 sm:px-7 lg:px-12">
-                <h2 className="flex min-w-0 items-center gap-3 truncate font-display text-lg font-bold leading-6 text-white sm:text-2xl">
-                    <span className="h-5 w-1.5 shrink-0 rounded-full bg-linear-to-b from-crown-gold to-crown-clay" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
+                <h2 className="min-w-0 truncate pb-1 font-display text-3xl font-bold leading-none text-crown-cream sm:text-4xl">
                     {title}
                 </h2>
 
-                {/* MOBILE ARROWS */}
+                {/* ARROWS, shown only when the row scrolls */}
 
-                <div className="flex flex-none items-center gap-2 md:hidden">
+                <div className={`flex-none items-center gap-1 ${canScrollLeft || canScrollRight ? "flex" : "hidden"}`}>
                     <button
                         type="button"
                         onClick={() => scrollRow(-1)}
                         disabled={!canScrollLeft}
                         aria-label={`Slide ${title} left`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#0d0907] text-white transition hover:bg-[#4b3f36] disabled:opacity-30"
+                        className="flex h-10 w-10 items-center justify-center rounded-md text-white hover:bg-crown-raised disabled:opacity-30"
                     >
                         <ChevronLeft size={20} />
                     </button>
@@ -432,7 +426,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                         onClick={() => scrollRow(1)}
                         disabled={!canScrollRight}
                         aria-label={`Slide ${title} right`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#0d0907] text-white transition hover:bg-[#4b3f36] disabled:opacity-30"
+                        className="flex h-10 w-10 items-center justify-center rounded-md text-white hover:bg-crown-raised disabled:opacity-30"
                     >
                         <ChevronRight size={20} />
                     </button>
@@ -442,21 +436,10 @@ function MovieRow({ title = "Movies", movies = [] }) {
             {/* MOVIE ROW */}
 
             <div className="relative">
-                {/* DESKTOP LEFT ARROW */}
-
-                <button
-                    type="button"
-                    onClick={() => scrollRow(-1)}
-                    disabled={!canScrollLeft}
-                    aria-label={`Scroll ${title} left`}
-                    className="absolute left-0 top-1/2 z-30 hidden h-28 w-10 -translate-y-1/2 items-center justify-center rounded-r bg-[#0d0907]/95 text-white opacity-0 shadow-xl transition-opacity hover:bg-[#4b3f36] group-hover/row:opacity-100 disabled:pointer-events-none md:flex"
-                >
-                    <ChevronLeft size={28} />
-                </button>
 
                 <div
                     ref={rowRef}
-                    className="flex items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4 sm:px-7 sm:py-5 md:gap-3 lg:gap-3 lg:px-12 xl:gap-4"
+                    className="flex items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4 sm:px-6 lg:px-12"
                 >
                     {movies.map((movie, index) => {
                         const key = getMovieKey(movie, index);
@@ -473,7 +456,6 @@ function MovieRow({ title = "Movies", movies = [] }) {
 
                         const isExpanded = hoveredKey === key;
                         const inWatchlist = isSaved(movieId);
-                        const included = isIncludedWithPrime(movie);
 
                         const badge =
                             movie.newLabel ||
@@ -503,33 +485,15 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                 }}
                                 onMouseEnter={() => handleMouseEnter(key)}
                                 onMouseLeave={scheduleClose}
-                                className={`
-                                    relative h-full flex-none snap-start
-                                    transition-[flex-basis,width] duration-500 ease-in-out
-                                    w-[72vw] max-w-[280px]
-                                    sm:max-w-none
-                                    sm:flex-[0_0_calc((100%_-_16px)_/_2)]
-                                    md:h-[230px]
-                                    md:flex-[0_0_calc((100%_-_24px)_/_3)]
-                                    lg:h-[260px]
-                                    lg:flex-[0_0_calc((100%_-_36px)_/_4)]
-                                    xl:h-[290px]
-                                    xl:flex-[0_0_calc((100%_-_80px)_/_6)]
-                                    2xl:h-[320px]
-                                    ${isExpanded
-                                        ? `
-                                                md:flex-[0_0_calc((200%_-_48px)_/_3_+_12px)]
-                                                lg:flex-[0_0_calc((200%_-_72px)_/_4_+_12px)]
-                                                xl:flex-[0_0_calc((200%_-_160px)_/_6_+_16px)]
-                                            `
-                                        : ""
-                                    }
-                                `}
+                                className={`relative h-[210px] flex-none transition-[width] duration-300 ease-out sm:h-[240px] lg:h-[300px] ${isExpanded
+                                    ? "w-[360px] sm:w-[426px] lg:w-[533px]"
+                                    : "w-[140px] sm:w-[160px] lg:w-[200px]"
+                                    }`}
                             >
                                 {isExpanded ? (
                                     /* EXPANDED DESKTOP CARD */
 
-                                    <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#0d0907] shadow-2xl shadow-black/60 ring-1 ring-crown-gold/30">
+                                    <div className="relative h-full w-full overflow-hidden rounded bg-crown-ink">
                                         <div className="absolute inset-0">
                                             <Artwork
                                                 src={backdropArtwork || posterArtwork}
@@ -552,9 +516,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                             />
                                         )}
 
-                                        <div className="absolute inset-0 bg-gradient-to-r from-[#0d0907]/95 via-[#0d0907]/55 to-transparent" />
-
-                                        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0907]/90 via-transparent to-black/10" />
+                                        <div className="absolute inset-0 bg-linear-to-t from-crown-ink via-crown-ink/50 to-transparent" />
 
                                         {/* CLICKABLE PREVIEW */}
 
@@ -562,7 +524,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                             <Link
                                                 to={movieLink}
                                                 aria-label={`Open ${movie.title || "movie"} details`}
-                                                className="absolute inset-0 z-10 rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f5b81c]"
+                                                className="absolute inset-0 z-10 rounded focus-visible:-outline-offset-2"
                                             >
                                                 <span className="sr-only">
                                                     Open movie details
@@ -573,29 +535,14 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                         {/* MOVIE INFORMATION */}
 
                                         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 sm:p-4">
-                                            {included && (
-                                                <span className="mb-2 inline-flex items-center gap-1.5 rounded-[3px] bg-[#0d0907]/85 px-2 py-1 text-[10px] font-semibold text-white">
-                                                    <ShoppingBag
-                                                        size={12}
-                                                        className="text-[#FFD62C]"
-                                                    />
-                                                    Included with Crown Pass
-                                                </span>
-                                            )}
 
-                                            <h3 className="line-clamp-1 text-base font-bold text-white sm:text-lg">
+                                            <h3 className="line-clamp-1 font-display text-4xl font-bold leading-none text-white">
                                                 {movie.title || "Untitled movie"}
                                             </h3>
 
-                                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[#d8c9b9] sm:text-xs">
+                                            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-300">
                                                 {rating && (
-                                                    <span className="inline-flex items-center gap-1 font-bold text-[#FFD62C]">
-                                                        <Star
-                                                            size={11}
-                                                            fill="currentColor"
-                                                        />
-                                                        {rating}
-                                                    </span>
+                                                    <span>{rating} out of 10</span>
                                                 )}
 
                                                 {year && <span>{year}</span>}
@@ -603,20 +550,20 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                                 {duration && <span>{duration}</span>}
 
                                                 {(movie.contentRating || movie.ageRating) && (
-                                                    <span className="rounded-[2px] border border-white/40 px-1 py-0.5">
+                                                    <span className="font-semibold text-white">
                                                         {movie.contentRating || movie.ageRating}
                                                     </span>
                                                 )}
                                             </div>
 
                                             {genres && (
-                                                <p className="mt-1 line-clamp-1 text-[10px] text-[#c9b8a6] sm:text-[11px]">
+                                                <p className="mt-0.5 line-clamp-1 text-sm text-gray-300">
                                                     {genres}
                                                 </p>
                                             )}
 
                                             {overview && (
-                                                <p className="mt-1 line-clamp-2 max-w-[95%] text-[10px] leading-relaxed text-[#d8c9b9] sm:text-[11px]">
+                                                <p className="mt-1 line-clamp-2 text-sm leading-5 text-gray-200">
                                                     {overview}
                                                 </p>
                                             )}
@@ -635,7 +582,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                                         ? "Remove from watchlist"
                                                         : "Add to watchlist"
                                                 }
-                                                className="pointer-events-auto absolute right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#0d0907]/80 text-white shadow-lg transition hover:border-white hover:bg-white hover:text-[#0d0907]"
+                                                className="pointer-events-auto absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-md bg-crown-ink text-white hover:bg-crown-line"
                                             >
                                                 {inWatchlist ? (
                                                     <Check size={18} />
@@ -660,7 +607,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                                         ? "Unmute preview"
                                                         : "Mute preview"
                                                 }
-                                                className="pointer-events-auto absolute right-3 top-14 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#0d0907]/80 text-white transition hover:bg-white/20"
+                                                className="pointer-events-auto absolute right-3 top-15 z-30 flex h-10 w-10 items-center justify-center rounded-md bg-crown-ink text-white hover:bg-crown-line"
                                             >
                                                 {isMuted ? (
                                                     <VolumeX size={16} />
@@ -677,31 +624,21 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                         <Link
                                             to={movieLink}
                                             aria-label={`View ${movie.title || "movie"} details`}
-                                            className="group/card relative block aspect-video w-full overflow-hidden rounded-xl border border-white/5 bg-[#1d160f] shadow-lg shadow-black/40 transition duration-300 hover:border-crown-gold/40 md:aspect-auto md:h-full"
+                                            className="relative block h-full w-full overflow-hidden rounded bg-crown-surface focus-visible:-outline-offset-2"
                                         >
                                             <Artwork
                                                 src={posterArtwork || mobileArtwork}
                                                 title={movie.title || "Movie"}
-                                                imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                                             />
 
                                             {badge && (
-                                                <span className="absolute right-0 top-0 max-w-[85%] truncate rounded-bl-[3px] bg-white px-2 py-1 text-[10px] font-bold uppercase leading-3 text-[#0d0907]">
+                                                <span className="absolute left-0 top-0 max-w-[85%] truncate rounded-br bg-crown-coral px-2 py-1 text-sm font-bold leading-4 text-crown-ink">
                                                     {badge}
-                                                </span>
-                                            )}
-
-                                            {included && (
-                                                <span
-                                                    title="Included with Crown Pass"
-                                                    className="absolute bottom-2 left-2 flex h-6 w-6 items-center justify-center rounded-[3px] bg-[#FFD62C] text-[#0d0907]"
-                                                >
-                                                    <ShoppingBag size={13} />
                                                 </span>
                                             )}
                                         </Link>
                                     ) : (
-                                        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#1d160f] md:aspect-auto md:h-full">
+                                        <div className="relative h-full w-full overflow-hidden rounded bg-crown-surface">
                                             <Artwork
                                                 src={posterArtwork}
                                                 title={movie.title || "Movie"}
@@ -713,18 +650,6 @@ function MovieRow({ title = "Movies", movies = [] }) {
                         );
                     })}
                 </div>
-
-                {/* DESKTOP RIGHT ARROW */}
-
-                <button
-                    type="button"
-                    onClick={() => scrollRow(1)}
-                    disabled={!canScrollRight}
-                    aria-label={`Scroll ${title} right`}
-                    className="absolute right-0 top-1/2 z-30 hidden h-28 w-10 -translate-y-1/2 items-center justify-center rounded-l bg-[#0d0907]/95 text-white opacity-0 shadow-xl transition-opacity hover:bg-[#4b3f36] group-hover/row:opacity-100 disabled:pointer-events-none md:flex"
-                >
-                    <ChevronRight size={28} />
-                </button>
             </div>
         </section>
     );

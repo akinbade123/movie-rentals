@@ -1,71 +1,54 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Film } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
+import Artwork from "../components/brand/Artwork";
+import EmptyState from "../components/EmptyState";
 import MovieGrid from "../components/MovieGrid";
 import PageHeader from "../components/PageHeader";
 import { getMovies } from "../services/api";
+import { getMoviePoster } from "../utils/movie";
 
 const genres = [
     {
         name: "Action and adventure",
         slug: "action-and-adventure",
-        background:
-            "bg-linear-to-br from-[#c0392b] via-[#8e2a1d] to-[#3a120c]",
     },
     {
         name: "Comedy",
         slug: "comedy",
-        background:
-            "bg-linear-to-br from-[#f5b81c] via-[#d18a0c] to-[#5c3810]",
     },
     {
         name: "Documentary",
         slug: "documentary",
-        background:
-            "bg-linear-to-br from-[#2f9e6b] via-[#1d5e44] to-[#0b2a1e]",
     },
     {
         name: "Drama",
         slug: "drama",
-        background:
-            "bg-linear-to-br from-[#7b2d5c] via-[#4d1c3a] to-[#1f0b18]",
     },
     {
         name: "Fantasy",
         slug: "fantasy",
-        background:
-            "bg-linear-to-br from-[#6c4bd1] via-[#3f2a85] to-[#160f30]",
     },
     {
         name: "Horror",
         slug: "horror",
-        background:
-            "bg-linear-to-br from-[#5a1010] via-[#2a0808] to-[#0d0404]",
     },
     {
         name: "Kids",
         slug: "kids",
-        background:
-            "bg-linear-to-br from-[#ff8a3d] via-[#e0603e] to-[#5c2412]",
     },
     {
         name: "Mystery and thrillers",
         slug: "mystery-and-thrillers",
-        background:
-            "bg-linear-to-br from-[#1f4e79] via-[#163552] to-[#0a1626]",
     },
     {
         name: "Romance",
         slug: "romance",
-        background:
-            "bg-linear-to-br from-[#e0607e] via-[#a33a57] to-[#3d1020]",
     },
     {
         name: "Science fiction",
         slug: "science-fiction",
-        background:
-            "bg-linear-to-br from-[#1aa6a6] via-[#106b6b] to-[#062828]",
     },
 ];
 
@@ -190,6 +173,18 @@ function Genres() {
         );
     }, [movies, selectedGenre]);
 
+    // Genres with movies come first, each with a few of its posters.
+    const genreList = useMemo(
+        () =>
+            genres
+                .map((genre) => ({
+                    ...genre,
+                    movies: movies.filter((movie) => movieMatchesGenre(movie, genre)),
+                }))
+                .sort((a, b) => b.movies.length - a.movies.length),
+        [movies]
+    );
+
     const handleGenreClick = (genre) => {
         setSelectedGenre(genre);
 
@@ -209,7 +204,7 @@ function Genres() {
     };
 
     return (
-        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 text-white sm:px-6 lg:px-10 lg:pt-28">
+        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 text-white sm:px-6 lg:px-12 lg:pt-28">
 
             {/* PAGE HEADING */}
             {selectedGenre ? (
@@ -217,14 +212,13 @@ function Genres() {
                     <button
                         type="button"
                         onClick={handleBackToGenres}
-                        className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:border-crown-gold/60 hover:text-white"
+                        className="mb-4 inline-flex items-center gap-2 py-2 font-medium text-gray-300 hover:text-white"
                     >
                         <ArrowLeft size={17} />
                         All genres
                     </button>
 
                     <PageHeader
-                        eyebrow="Genre"
                         title={selectedGenre.name}
                         subtitle={
                             loading || error
@@ -235,9 +229,7 @@ function Genres() {
                 </>
             ) : (
                 <PageHeader
-                    eyebrow="Browse"
-                    title="Find your next favourite"
-                    subtitle="Pick a genre to explore African and world cinema on CrownMovie."
+                    title="Browse by genre"
                 />
             )}
 
@@ -265,25 +257,35 @@ function Genres() {
             {!loading && !error && !selectedGenre && (
                 <section
                     aria-label="Movie genres"
-                    className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4"
+                    className="grid gap-3 md:grid-cols-2 lg:gap-4"
                 >
-                    {genres.map((genre) => (
+                    {genreList.map((genre) => (
                         <button
                             key={genre.slug}
                             type="button"
                             onClick={() => handleGenreClick(genre)}
-                            className={`group relative flex min-h-[130px] items-end overflow-hidden rounded-2xl border border-white/10 p-5 text-left shadow-lg shadow-black/40 transition duration-300 hover:-translate-y-1 hover:border-white/30 sm:min-h-[150px] lg:min-h-[170px] ${genre.background}`}
+                            className="flex h-32 items-center justify-between gap-4 overflow-hidden rounded bg-crown-surface pl-5 text-left hover:bg-crown-raised sm:h-36"
                         >
-                            <span className="adire-pattern absolute inset-0 opacity-60" aria-hidden="true" />
-                            <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10 blur-sm transition group-hover:scale-125" aria-hidden="true" />
-                            <span className="relative flex w-full items-center justify-between gap-3">
-                                <h3 className="font-display text-lg font-bold leading-snug drop-shadow sm:text-xl">
+                            <span className="min-w-0">
+                                <span className="block font-display text-3xl font-bold leading-none sm:text-4xl">
                                     {genre.name}
-                                </h3>
-                                <ArrowRight
-                                    size={20}
-                                    className="shrink-0 opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100"
-                                />
+                                </span>
+                                <span className="mt-2 block text-crown-muted">
+                                    {genre.movies.length === 0
+                                        ? "No movies yet"
+                                        : `${genre.movies.length} ${genre.movies.length === 1 ? "movie" : "movies"}`}
+                                </span>
+                            </span>
+
+                            <span className="flex h-full shrink-0" aria-hidden="true">
+                                {genre.movies.slice(0, 3).map((movie, index) => (
+                                    <span
+                                        key={movie._id || movie.id}
+                                        className={`aspect-[2/3] h-full ${index > 0 ? "hidden sm:block" : ""}`}
+                                    >
+                                        <Artwork src={getMoviePoster(movie)} title={movie.title} alt="" showTitle={false} />
+                                    </span>
+                                ))}
                             </span>
                         </button>
                     ))}
@@ -296,30 +298,10 @@ function Genres() {
                     {filteredMovies.length > 0 ? (
                         <MovieGrid movies={filteredMovies} />
                     ) : (
-                        <div className="flex min-h-[250px] flex-col items-center justify-center rounded-3xl border border-crown-line bg-crown-surface/60 px-5 text-center">
-                            <Film
-                                size={40}
-                                className="text-gray-500"
-                            />
-
-                            <h2 className="mt-4 text-lg font-semibold">
-                                No movies found
-                            </h2>
-
-                            <p className="mt-2 max-w-md text-sm leading-6 text-gray-400">
-                                There are currently no movies under{" "}
-                                {selectedGenre.name}. Movies added to
-                                this genre will appear here.
-                            </p>
-
-                            <button
-                                type="button"
-                                onClick={handleBackToGenres}
-                                className="mt-5 rounded-full bg-crown-gold px-6 py-2.5 text-sm font-bold text-crown-ink transition hover:bg-crown-gold-hi"
-                            >
-                                Browse other genres
-                            </button>
-                        </div>
+                        <EmptyState
+                            title="No movies here yet"
+                            message={`Nothing has been added to ${selectedGenre.name}. Go back to pick another genre.`}
+                        />
                     )}
                 </section>
             )}

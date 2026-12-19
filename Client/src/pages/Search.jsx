@@ -33,9 +33,8 @@ function Search() {
     const loading = Boolean(query) && result.query !== query;
 
     return (
-        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-10 lg:pt-28">
+        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-12 lg:pt-28">
             <PageHeader
-                eyebrow="Search"
                 title={query ? `Results for “${query}”` : "Search CrownMovie"}
                 subtitle={!loading && query && !result.error ? `${result.movies.length} ${result.movies.length === 1 ? "movie" : "movies"} found` : undefined}
             />

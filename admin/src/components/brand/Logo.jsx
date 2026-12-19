@@ -1,43 +1,24 @@
-import { useId } from "react";
-
-// Crown mark, drawn inline. Each instance gets its own gradient id so
-// hidden copies (e.g. a closed mobile sidebar) don't break the others.
-export function CrownMark({ className = "h-7 w-7" }) {
-    const gradientId = `crown-gold-${useId().replace(/:/g, "")}`;
-    const fill = `url(#${gradientId})`;
-
+// Crown mark, drawn inline. Takes the text colour.
+export function CrownMark({ className = "h-6 w-6" }) {
     return (
-        <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
-            <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#ffe08a" />
-                    <stop offset="0.55" stopColor="#f5b81c" />
-                    <stop offset="1" stopColor="#e0603e" />
-                </linearGradient>
-            </defs>
-            <path d="M4 11.5 9.5 16 16 6l6.5 10L28 11.5 25.5 24h-19L4 11.5Z" fill={fill} />
-            <rect x="6.5" y="25.5" width="19" height="3" rx="1.2" fill={fill} />
-            <circle cx="16" cy="5" r="2" fill="#ffe08a" />
-            <circle cx="3.6" cy="10.6" r="1.7" fill="#f5b81c" />
-            <circle cx="28.4" cy="10.6" r="1.7" fill="#f5b81c" />
-            <circle cx="16" cy="18" r="2" fill="#0d0907" opacity="0.55" />
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" className={className}>
+            <path d="M3 8l7.5 6.5L16 4l5.5 10.5L29 8l-3 18H6L3 8Z" />
         </svg>
     );
 }
 
-// "CrownMovie" wordmark with an "Admin" tag.
+// "CrownMovie" wordmark, followed by "Admin" in plain text.
 function Logo({ size = "md", className = "" }) {
-    const text = size === "lg" ? "text-3xl" : "text-xl";
-    const mark = size === "lg" ? "h-10 w-10" : "h-7 w-7";
+    const text = size === "lg" ? "text-5xl" : "text-[1.7rem]";
+    const mark = size === "lg" ? "h-9 w-9" : "h-6 w-6";
 
     return (
         <span className={`inline-flex items-center gap-2 ${className}`}>
-            <CrownMark className={mark} />
-            <span className={`font-display font-extrabold tracking-tight ${text}`}>
-                <span className="text-crown-cream">Crown</span>
-                <span className="text-gold-gradient">Movie</span>
+            <CrownMark className={`${mark} text-crown-coral`} />
+            <span className={`font-display font-extrabold leading-none text-crown-cream ${text}`}>
+                CrownMovie
             </span>
-            <span className="rounded-full border border-crown-gold/40 bg-crown-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.15em] text-crown-gold">
+            <span className={`font-display font-semibold leading-none text-crown-muted ${text}`}>
                 Admin
             </span>
         </span>

@@ -89,7 +89,7 @@ function Genres({ setIsOpen }) {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6 mb-6 sm:mb-8">
                 <div>
-                    <h2 className="text-2xl sm:text-3xl font-bold">
+                    <h2 className="font-display text-4xl font-extrabold leading-none sm:text-5xl">
                         Genres
                     </h2>
 
@@ -101,7 +101,7 @@ function Genres({ setIsOpen }) {
                 <button
                     type="button"
                     onClick={handleOpenAddForm}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-[#f5b81c] hover:bg-[#e0a10f] text-crown-ink text-sm font-medium transition"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-crown-coral hover:bg-crown-coral-hi text-crown-ink text-sm font-medium transition"
                 >
                     <Plus size={18} />
                     Add Genre
@@ -110,14 +110,14 @@ function Genres({ setIsOpen }) {
 
             {/* Loading */}
             {loading ? (
-                <div className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-8 text-center">
+                <div className="bg-crown-surface border border-crown-line rounded-lg p-8 text-center">
                     <p className="text-gray-400 text-sm">
                         Loading genres...
                     </p>
                 </div>
             ) : genres.length === 0 ? (
                 /* Empty State */
-                <div className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-8 text-center">
+                <div className="bg-crown-surface border border-crown-line rounded-lg p-8 text-center">
                     <Tag
                         size={32}
                         className="mx-auto text-gray-500"
@@ -136,11 +136,11 @@ function Genres({ setIsOpen }) {
                     {/* ============================= */}
                     {/* Desktop / Tablet Table */}
                     {/* ============================= */}
-                    <div className="hidden sm:block bg-[#1d160f] border border-[#3d2f24] rounded-lg overflow-hidden">
+                    <div className="hidden sm:block bg-crown-surface border border-crown-line rounded-lg overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full">
-                                <thead className="bg-[#2a2018] border-b border-[#3d2f24]">
-                                    <tr className="text-left text-gray-400 text-xs uppercase tracking-wide">
+                                <thead className="bg-crown-raised border-b border-crown-line">
+                                    <tr className="text-left text-gray-400 text-xs">
                                         <th className="w-[25%] px-5 py-4 font-medium">
                                             Genre
                                         </th>
@@ -159,15 +159,15 @@ function Genres({ setIsOpen }) {
                                     {genres.map((genre) => (
                                         <tr
                                             key={genre._id}
-                                            className="border-b border-[#3d2f24] last:border-b-0 hover:bg-[#2a2018]/70 transition"
+                                            className="border-b border-crown-line last:border-b-0 hover:bg-crown-raised/70 transition"
                                         >
                                             {/* Genre */}
                                             <td className="px-5 py-4 align-top">
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="flex items-center justify-center w-9 h-9 rounded-md bg-[#3a2a10] shrink-0">
+                                                    <div className="flex items-center justify-center w-9 h-9 rounded-md bg-crown-raised shrink-0">
                                                         <Tag
                                                             size={17}
-                                                            className="text-[#f5b81c]"
+                                                            className="text-crown-coral"
                                                         />
                                                     </div>
 
@@ -202,7 +202,7 @@ function Genres({ setIsOpen }) {
                                                         onClick={() =>
                                                             handleOpenEditForm(genre)
                                                         }
-                                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-gray-400 hover:text-white hover:bg-[#33271d] text-sm transition"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-gray-400 hover:text-white hover:bg-crown-raised text-sm transition"
                                                     >
                                                         <Edit size={15} />
                                                         Edit
@@ -234,19 +234,19 @@ function Genres({ setIsOpen }) {
                         {genres.map((genre) => (
                             <div
                                 key={genre._id}
-                                className="bg-[#1d160f] border border-[#3d2f24] rounded-lg p-4"
+                                className="bg-crown-surface border border-crown-line rounded-lg p-4"
                             >
                                 {/* Genre Header */}
                                 <div className="flex items-start gap-3">
-                                    <div className="flex items-center justify-center w-10 h-10 rounded-md bg-[#3a2a10] shrink-0">
+                                    <div className="flex items-center justify-center w-10 h-10 rounded-md bg-crown-raised shrink-0">
                                         <Tag
                                             size={18}
-                                            className="text-[#f5b81c]"
+                                            className="text-crown-coral"
                                         />
                                     </div>
 
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-[11px] uppercase tracking-wide text-gray-500">
+                                        <p className="text-xs text-gray-500">
                                             Genre
                                         </p>
 
@@ -261,7 +261,7 @@ function Genres({ setIsOpen }) {
 
                                 {/* Description */}
                                 <div className="mt-4">
-                                    <p className="text-[11px] uppercase tracking-wide text-gray-500">
+                                    <p className="text-xs text-gray-500">
                                         Description
                                     </p>
 
@@ -272,13 +272,13 @@ function Genres({ setIsOpen }) {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-[#3d2f24]">
+                                <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-crown-line">
                                     <button
                                         type="button"
                                         onClick={() =>
                                             handleOpenEditForm(genre)
                                         }
-                                        className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[#2a2018] border border-[#3d2f24] text-gray-300 hover:text-white hover:border-[#6b5d51] text-sm transition"
+                                        className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-crown-raised border border-crown-line text-gray-300 hover:text-white hover:border-crown-line text-sm transition"
                                     >
                                         <Edit size={15} />
                                         Edit

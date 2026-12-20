@@ -1,16 +1,19 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 import { getMovies } from "../services/api";
+import { fetchSavedMovies, withFastMedia } from "../utils/media";
 import { getMovieArray } from "../utils/movie";
 
 // One movie list shared by every page, so moving around the site is instant.
 // The last list is also kept in this browser: returning visitors see movies
 // straight away while a fresh list loads quietly behind them.
 
-const STORAGE_KEY = "movies-cache";
+const STORAGE_KEY = "movies-cache-2";
 const FRESH_FOR = 60 * 1000;
 const KEEP_FOR = 24 * 60 * 60 * 1000;
 const RETRY_DELAYS = [2000, 5000];
+// When to ask again after getting an earlier copy of the list.
+const CHECK_AGAIN_AFTER = 20 * 1000;
 
 const readStored = () => {
     try {
@@ -54,9 +57,12 @@ const isTemporary = (error) =>
     !error.response || error.response.status >= 500;
 
 async function fetchWithRetry() {
+    const saved = await fetchSavedMovies();
+    if (saved) return saved;
+
     for (let attempt = 0; ; attempt += 1) {
         try {
-            return getMovieArray(await getMovies());
+            return { movies: getMovieArray(await getMovies()), isOld: false };
         } catch (error) {
             if (attempt >= RETRY_DELAYS.length || !isTemporary(error)) throw error;
             await wait(RETRY_DELAYS[attempt]);
@@ -70,8 +76,11 @@ export function loadMovies() {
     update({ isRefreshing: true, error: "" });
 
     request = fetchWithRetry()
-        .then((movies) => {
-            loadedAt = Date.now();
+        .then(({ movies: list, isOld }) => {
+            const movies = list.map(withFastMedia);
+
+            if (isOld) window.setTimeout(loadMovies, CHECK_AGAIN_AFTER);
+            else loadedAt = Date.now();
             store(movies);
 
             // Keep the same list when nothing changed, so pages don't redraw.

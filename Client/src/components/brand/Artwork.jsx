@@ -30,11 +30,13 @@ export function ArtworkFallback({ title = "", showTitle = true, className = "" }
 // Pictures seen earlier in this visit appear at once instead of fading in.
 const loadedPictures = new Set();
 
-// <img> that fades in when ready. If the source is missing or broken it tries
+// <img> that shows a blurred preview until it is ready, or fades in without one. If the source is missing or broken it tries
 // the fallback picture, then the title poster.
 function Artwork({
     src,
     fallbackSrc,
+    blur,
+    preview,
     title = "",
     alt,
     className = "",
@@ -55,6 +57,8 @@ function Artwork({
     }
 
     const isLoaded = loadedSrc === current || loadedPictures.has(current);
+    // While waiting: a smaller copy of the picture, over the blurred one.
+    const waiting = isLoaded ? [] : [preview, blur].filter(Boolean);
 
     return (
         <img
@@ -70,7 +74,12 @@ function Artwork({
                 onLoad?.();
             }}
             onError={() => setFailed((items) => [...items, current])}
-            className={`${imgClassName} ${className} transition-opacity duration-300 ${isLoaded ? "opacity-100" : "opacity-0"}`}
+            style={
+                waiting.length > 0
+                    ? { backgroundImage: waiting.map((url) => `url("${url}")`).join(", ") }
+                    : undefined
+            }
+            className={`${imgClassName} ${className} bg-cover bg-[50%_35%] text-transparent transition-opacity duration-300 ${isLoaded || waiting.length > 0 ? "opacity-100" : "opacity-0"}`}
         />
     );
 }

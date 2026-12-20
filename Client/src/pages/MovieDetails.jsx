@@ -27,6 +27,7 @@ import {
     getMovieBackdrop,
     getMovieKey,
     getMoviePoster,
+    getPosterSmall,
     getMovieTrailer,
     getYear,
     hasValidSubscription,
@@ -374,6 +375,8 @@ function MovieDetails({ id }) {
                                 title={movie.title}
                                 image={getMovieBackdrop(movie)}
                                 fallbackImage={getMoviePoster(movie)}
+                                blur={movie.posterBlur}
+                                preview={getPosterSmall(movie)}
                                 isWide={Boolean(movie.backdrop || movie.banner)}
                                 trailer={trailer}
                                 isPaused={showTrailer || showAuthModal}

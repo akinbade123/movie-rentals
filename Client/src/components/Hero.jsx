@@ -172,6 +172,14 @@ function Hero({
     if (src) new Image().src = src;
   }, [movies, currentSlide, isPictureReady]);
 
+  // Small copies of every slide, so even a quick swipe never shows a blank one.
+  useEffect(() => {
+    movies.forEach((item) => {
+      const src = getMediaUrl(item.posterSmall);
+      if (src) new Image().src = src;
+    });
+  }, [movies]);
+
   const goToSlide = useCallback(
     (index, direction) => {
       setSlide((current) => {
@@ -340,6 +348,7 @@ function Hero({
   if (isLoading) {
     return (
       <section
+        data-loading
         aria-label="Loading featured movies"
         className={`${HERO_SIZE} flex flex-col justify-end px-4 pb-12 sm:px-6 md:justify-center lg:px-20`}
       >
@@ -393,6 +402,8 @@ function Hero({
           <Artwork
             src={getHeroImage(item)}
             fallbackSrc={getMediaUrl(item.poster)}
+            blur={hasWideImage ? undefined : item.posterBlur}
+            preview={hasWideImage ? undefined : getMediaUrl(item.posterSmall)}
             onLoad={() => setReadySlide(index)}
             title={item.title}
             alt=""

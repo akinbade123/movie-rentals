@@ -25,7 +25,7 @@ export function SlowNotice({ after = 5000, className = "" }) {
 
 export function RowSkeleton() {
     return (
-        <div aria-hidden="true" className="overflow-hidden px-4 py-3 sm:px-6 sm:py-4 lg:px-12 lg:py-5">
+        <div data-loading aria-hidden="true" className="overflow-hidden px-4 py-3 sm:px-6 sm:py-4 lg:px-12 lg:py-5">
             <div className={`h-9 w-48 ${block}`} />
             <div className="flex gap-3 py-5 sm:gap-4">
                 {times(9).map((index) => (
@@ -42,6 +42,7 @@ export function RowSkeleton() {
 export function GridSkeleton() {
     return (
         <div
+            data-loading
             aria-hidden="true"
             className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
         >
@@ -58,7 +59,7 @@ export function GridSkeleton() {
 
 export function GenresSkeleton() {
     return (
-        <div aria-hidden="true" className="grid gap-3 md:grid-cols-2 lg:gap-4">
+        <div data-loading aria-hidden="true" className="grid gap-3 md:grid-cols-2 lg:gap-4">
             {times(10).map((index) => (
                 <div key={index} className={`h-32 sm:h-36 ${block}`} />
             ))}
@@ -69,7 +70,7 @@ export function GenresSkeleton() {
 export function DetailsSkeleton() {
     return (
         <main className="mt-12 flex min-h-[calc(100svh-3rem)] flex-col justify-end px-4 pb-8 sm:mt-14 sm:px-6 md:min-h-[clamp(560px,48vw,800px)] md:justify-center lg:mt-16 lg:px-12">
-            <div aria-hidden="true" className="max-w-xl">
+            <div data-loading aria-hidden="true" className="max-w-xl">
                 <div className={`h-16 w-4/5 lg:h-20 ${block}`} />
                 <div className={`mt-6 h-5 ${block}`} />
                 <div className={`mt-3 h-5 w-5/6 ${block}`} />

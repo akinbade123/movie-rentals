@@ -272,3 +272,10 @@ test("only videos that start slowly are rebuilt", async () => {
   const broken = file("ftyp", "moov", "moof", "mdat");
   assert.equal(await quiet(() => makeStreamable(broken)), broken);
 });
+
+test("a poster's version changes with the poster", () => {
+  const { getPosterVersion } = require("../services/posterImages");
+  assert.match(getPosterVersion("a.jpg"), /^[a-f0-9]{10}$/);
+  assert.equal(getPosterVersion("a.jpg"), getPosterVersion("a.jpg"));
+  assert.notEqual(getPosterVersion("a.jpg"), getPosterVersion("b.jpg"));
+});

@@ -501,6 +501,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                             <Artwork
                                                 src={backdropArtwork || posterArtwork}
                                                 fallbackSrc={originalPoster}
+                                                blur={movie.posterBlur}
                                                 title={movie.title || "Movie"}
                                                 showTitle={false}
                                             />
@@ -633,6 +634,7 @@ function MovieRow({ title = "Movies", movies = [] }) {
                                             <Artwork
                                                 src={posterArtwork || mobileArtwork}
                                                 fallbackSrc={originalPoster}
+                                                blur={movie.posterBlur}
                                                 title={movie.title || "Movie"}
                                             />
 

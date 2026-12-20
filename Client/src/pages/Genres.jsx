@@ -227,7 +227,7 @@ function Genres() {
                                         key={movie._id || movie.id}
                                         className={`aspect-[2/3] h-full ${index > 0 ? "hidden sm:block" : ""}`}
                                     >
-                                        <Artwork src={getPosterSmall(movie)} fallbackSrc={getMoviePoster(movie)} title={movie.title} alt="" showTitle={false} />
+                                        <Artwork src={getPosterSmall(movie)} fallbackSrc={getMoviePoster(movie)} blur={movie.posterBlur} title={movie.title} alt="" showTitle={false} />
                                     </span>
                                 ))}
                             </span>

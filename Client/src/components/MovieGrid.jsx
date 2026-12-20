@@ -19,6 +19,7 @@ function MovieGrid({ movies = [] }) {
                             <Artwork
                                 src={getPosterSmall(movie)}
                                 fallbackSrc={getMoviePoster(movie)}
+                                blur={movie.posterBlur}
                                 title={movie.title}
                             />
                         </div>

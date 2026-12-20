@@ -11,7 +11,7 @@ const stageButton =
 
 // Full-width picture behind the movie title. The trailer plays over it once,
 // silently at first, and pauses while it can't be seen.
-function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused }) {
+function MovieBackdrop({ title, image, fallbackImage, blur, preview, isWide, trailer, isPaused }) {
     const rootRef = useRef(null);
     const videoRef = useRef(null);
 
@@ -88,6 +88,8 @@ function MovieBackdrop({ title, image, fallbackImage, isWide, trailer, isPaused 
                 <Artwork
                     src={image}
                     fallbackSrc={fallbackImage}
+                    blur={isWide ? undefined : blur}
+                    preview={isWide ? undefined : preview}
                     onLoad={() => setIsPictureReady(true)}
                     title={title}
                     alt=""

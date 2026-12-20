@@ -23,7 +23,12 @@ const Subscription = require("../models/Subscription");
 const User = require("../models/users");
 const Watchlist = require("../models/watchlists");
 const { createMovieCache } = require("../services/movieCache");
-const { getPosterImage, withPosterSizes } = require("../services/posterImages");
+const {
+  getPosterImage,
+  getPosterVersion,
+  withPosterBlurs,
+  withPosterSizes,
+} = require("../services/posterImages");
 const { makeStreamable } = require("../services/streamableVideo");
 
 const router = express.Router();
@@ -325,7 +330,9 @@ router.get("/", async (req, res) => {
 
     const isFullList = Object.keys(query).length === 0;
 
-    res.send(isFullList ? await movieCache.get() : await findMovies(query));
+    const movies = isFullList ? await movieCache.get() : await findMovies(query);
+
+    res.send(withPosterBlurs(movies));
   } catch (error) {
     handleError(res, error, "Fetching movies");
   }
@@ -343,7 +350,11 @@ router.get("/:id/poster/:size", async (req, res) => {
 
     const movies = await movieCache.get();
     const movie = movies.find((item) => String(item._id) === req.params.id);
-    const image = movie && (await getPosterImage(movie.poster, req.params.size));
+    // An old address must not be answered with a newer poster.
+    const isCurrent =
+      movie?.poster && req.query.v === getPosterVersion(movie.poster);
+    const image =
+      isCurrent && (await getPosterImage(movie.poster, req.params.size));
 
     if (!image) {
       return res.status(404).send("Poster not found.");

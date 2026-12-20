@@ -57,16 +57,6 @@ export function GridSkeleton() {
     );
 }
 
-export function GenresSkeleton() {
-    return (
-        <div data-loading aria-hidden="true" className="grid gap-3 md:grid-cols-2 lg:gap-4">
-            {times(10).map((index) => (
-                <div key={index} className={`h-32 sm:h-36 ${block}`} />
-            ))}
-        </div>
-    );
-}
-
 export function DetailsSkeleton() {
     return (
         <main className="flex min-h-svh flex-col justify-end px-4 pb-8 sm:px-6 md:min-h-[clamp(620px,52vw,860px)] md:justify-center lg:px-12">

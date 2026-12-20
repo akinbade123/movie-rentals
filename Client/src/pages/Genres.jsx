@@ -1,17 +1,15 @@
 
 import { useEffect, useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
-import Artwork from "../components/brand/Artwork";
 import EmptyState from "../components/EmptyState";
 import MovieGrid from "../components/MovieGrid";
 import PageHeader from "../components/PageHeader";
 import LoadError from "../components/LoadError";
-import { GenresSkeleton, SlowNotice } from "../components/Skeletons";
+import { GridSkeleton, SlowNotice } from "../components/Skeletons";
 import useMovies from "../hooks/useMovies";
 import { GENRES, movieMatchesGenre } from "../utils/genres";
-import { getMoviePoster, getPosterSmall } from "../utils/movie";
 
 function Genres() {
     const { movies, isLoading: loading, error, retry } = useMovies();
@@ -32,18 +30,6 @@ function Genres() {
             movieMatchesGenre(movie, selectedGenre)
         );
     }, [movies, selectedGenre]);
-
-    // Genres with movies come first, each with a few of its posters.
-    const genreList = useMemo(
-        () =>
-            GENRES
-                .map((genre) => ({
-                    ...genre,
-                    movies: movies.filter((movie) => movieMatchesGenre(movie, genre)),
-                }))
-                .sort((a, b) => b.movies.length - a.movies.length),
-        [movies]
-    );
 
     return (
         <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-32 text-white sm:px-6 lg:px-12 lg:pt-28">
@@ -75,55 +61,39 @@ function Genres() {
                 />
             )}
 
+            {/* GENRE CARDS */}
+            {!selectedGenre && (
+                <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+                    {GENRES.map((genre) => (
+                        <li key={genre.slug}>
+                            <Link
+                                to={`/genres?genre=${genre.slug}`}
+                                style={{ "--glow": genre.glow }}
+                                className="group relative flex h-28 items-center overflow-hidden rounded-lg bg-crown-surface px-3 min-[360px]:px-4 sm:h-36 lg:h-42"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-[radial-gradient(circle_at_25%_90%,var(--glow),transparent_70%)] opacity-60 transition-opacity duration-200 group-hover:opacity-100"
+                                />
+                                <span className="relative min-w-0 text-base font-bold min-[360px]:text-lg leading-snug text-white sm:text-xl lg:text-2xl">
+                                    {genre.name}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
             {/* LOADING */}
-            {loading && (
+            {selectedGenre && loading && (
                 <>
-                    <GenresSkeleton />
+                    <GridSkeleton />
                     <SlowNotice className="mt-6" />
                 </>
             )}
 
             {/* ERROR */}
-            {error && <LoadError message={error} onRetry={retry} />}
-
-            {/* GENRE GRID */}
-            {!loading && !error && !selectedGenre && (
-                <section
-                    aria-label="Movie genres"
-                    className="grid gap-3 md:grid-cols-2 lg:gap-4"
-                >
-                    {genreList.map((genre) => (
-                        <button
-                            key={genre.slug}
-                            type="button"
-                            onClick={() => setSearchParams({ genre: genre.slug })}
-                            className="flex h-32 items-center justify-between gap-4 overflow-hidden rounded bg-crown-surface pl-5 text-left hover:bg-crown-raised sm:h-36"
-                        >
-                            <span className="min-w-0">
-                                <span className="block font-display text-3xl font-bold leading-none sm:text-4xl">
-                                    {genre.name}
-                                </span>
-                                <span className="mt-2 block text-crown-muted">
-                                    {genre.movies.length === 0
-                                        ? "No movies yet"
-                                        : `${genre.movies.length} ${genre.movies.length === 1 ? "movie" : "movies"}`}
-                                </span>
-                            </span>
-
-                            <span className="flex h-full shrink-0" aria-hidden="true">
-                                {genre.movies.slice(0, 3).map((movie, index) => (
-                                    <span
-                                        key={movie._id || movie.id}
-                                        className={`aspect-[2/3] h-full ${index > 0 ? "hidden sm:block" : ""}`}
-                                    >
-                                        <Artwork src={getPosterSmall(movie)} fallbackSrc={getMoviePoster(movie)} blur={movie.posterBlur} title={movie.title} alt="" showTitle={false} />
-                                    </span>
-                                ))}
-                            </span>
-                        </button>
-                    ))}
-                </section>
-            )}
+            {selectedGenre && error && <LoadError message={error} onRetry={retry} />}
 
             {/* SELECTED GENRE MOVIES */}
             {!loading && !error && selectedGenre && (

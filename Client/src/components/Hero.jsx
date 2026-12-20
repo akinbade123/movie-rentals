@@ -28,7 +28,7 @@ const TRAILER_WAIT = 10000;
 const FIRST_SLIDE = { index: 0, previous: null, direction: 1, phase: "picture" };
 
 const HERO_SIZE =
-  "mt-12 h-[min(150vw,78svh)] min-h-[520px] w-full sm:mt-14 md:h-[clamp(480px,44vw,760px)] lg:mt-16";
+  "h-[min(165vw,84svh)] min-h-[570px] w-full md:h-[clamp(540px,48vw,820px)]";
 
 const roundButton =
   "flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-crown-line/80 text-white hover:bg-white hover:text-crown-ink";
@@ -367,7 +367,7 @@ function Hero({
   }
 
   // Nothing is featured: leave room for the menu and go straight to the rows.
-  if (!movie) return <div className="h-16" />;
+  if (!movie) return <div className="h-24 lg:h-16" />;
 
   const isTrailerShowing = phase === "trailer" && playingSlide === currentSlide;
 
@@ -433,7 +433,7 @@ function Hero({
         <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-crown-ink from-5% via-crown-ink/55 via-35% to-transparent to-65% md:block" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-crown-ink from-10% via-crown-ink/75 via-45% to-transparent md:h-2/5 md:via-crown-ink/40" />
 
-        <div className="absolute inset-0 mx-auto flex w-full max-w-[1800px] flex-col justify-end px-4 pb-12 sm:px-6 md:justify-center md:pb-8 lg:px-20">
+        <div className="absolute inset-0 mx-auto flex w-full max-w-[1800px] flex-col justify-end px-4 pb-12 sm:px-6 md:justify-center md:px-20 md:pb-8 md:pt-24 lg:pt-16">
           <div
             className="max-w-xl"
             onMouseEnter={() => setIsHeld(true)}
@@ -553,7 +553,7 @@ function Hero({
         </>
       )}
 
-      <div className="absolute right-4 top-4 z-10 flex gap-3 md:bottom-12 md:right-20 md:top-auto">
+      <div className="absolute right-4 top-28 z-10 flex gap-3 md:bottom-12 md:right-20 md:top-auto">
         {(trailerSrc || movies.length > 1) && (
           <button
             type="button"

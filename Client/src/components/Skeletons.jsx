@@ -69,7 +69,7 @@ export function GenresSkeleton() {
 
 export function DetailsSkeleton() {
     return (
-        <main className="mt-12 flex min-h-[calc(100svh-3rem)] flex-col justify-end px-4 pb-8 sm:mt-14 sm:px-6 md:min-h-[clamp(560px,48vw,800px)] md:justify-center lg:mt-16 lg:px-12">
+        <main className="flex min-h-svh flex-col justify-end px-4 pb-8 sm:px-6 md:min-h-[clamp(620px,52vw,860px)] md:justify-center lg:px-12">
             <div data-loading aria-hidden="true" className="max-w-xl">
                 <div className={`h-16 w-4/5 lg:h-20 ${block}`} />
                 <div className={`mt-6 h-5 ${block}`} />

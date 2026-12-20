@@ -119,7 +119,7 @@ function MovieBackdrop({ title, image, fallbackImage, blur, preview, isWide, tra
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-crown-ink from-25% via-crown-ink/75 via-55% to-transparent md:h-2/5 md:from-5% md:via-crown-ink/40" />
 
             {showTrailer && (
-                <div className="absolute right-4 top-4 z-20 flex gap-3 md:bottom-12 md:right-12 md:top-auto">
+                <div className="absolute right-4 top-18 z-20 flex gap-3 md:bottom-12 md:right-12 md:top-auto">
                     <button
                         type="button"
                         onClick={() => setIsStopped((current) => !current)}

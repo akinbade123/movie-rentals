@@ -1,6 +1,7 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 
 import Artwork from "../components/brand/Artwork";
 import EmptyState from "../components/EmptyState";
@@ -9,113 +10,19 @@ import PageHeader from "../components/PageHeader";
 import LoadError from "../components/LoadError";
 import { GenresSkeleton, SlowNotice } from "../components/Skeletons";
 import useMovies from "../hooks/useMovies";
+import { GENRES, movieMatchesGenre } from "../utils/genres";
 import { getMoviePoster, getPosterSmall } from "../utils/movie";
-
-const genres = [
-    {
-        name: "Action and adventure",
-        slug: "action-and-adventure",
-    },
-    {
-        name: "Comedy",
-        slug: "comedy",
-    },
-    {
-        name: "Documentary",
-        slug: "documentary",
-    },
-    {
-        name: "Drama",
-        slug: "drama",
-    },
-    {
-        name: "Fantasy",
-        slug: "fantasy",
-    },
-    {
-        name: "Horror",
-        slug: "horror",
-    },
-    {
-        name: "Kids",
-        slug: "kids",
-    },
-    {
-        name: "Mystery and thrillers",
-        slug: "mystery-and-thrillers",
-    },
-    {
-        name: "Romance",
-        slug: "romance",
-    },
-    {
-        name: "Science fiction",
-        slug: "science-fiction",
-    },
-];
-
-// Normalize genre names so small differences in spelling
-// or punctuation do not prevent a movie from matching.
-const normalizeGenre = (value = "") =>
-    String(value)
-        .toLowerCase()
-        .replace(/&/g, "and")
-        .replace(/[^a-z0-9]/g, "");
-
-// Alternative names that may be used in your database.
-const genreAliases = {
-    "action-and-adventure": ["action", "adventure"],
-    "mystery-and-thrillers": ["mystery", "thriller", "thrillers"],
-    "science-fiction": ["sci-fi", "scifi"],
-    kids: ["family", "children"],
-};
-
-const getMovieGenres = (movie) => {
-    if (Array.isArray(movie.genres)) {
-        return movie.genres
-            .map((genre) =>
-                typeof genre === "string"
-                    ? genre
-                    : genre?.name || ""
-            )
-            .filter(Boolean);
-    }
-
-    if (movie.genre) {
-        if (typeof movie.genre === "string") {
-            return [movie.genre];
-        }
-
-        if (movie.genre.name) {
-            return [movie.genre.name];
-        }
-    }
-
-    return [];
-};
-
-const movieMatchesGenre = (movie, selectedGenre) => {
-    const movieGenres = getMovieGenres(movie).map(normalizeGenre);
-
-    const selectedName = normalizeGenre(selectedGenre.name);
-    const selectedSlug = normalizeGenre(selectedGenre.slug);
-
-    const aliases = (
-        genreAliases[selectedGenre.slug] || []
-    ).map(normalizeGenre);
-
-    return movieGenres.some((movieGenre) => {
-        return (
-            movieGenre === selectedName ||
-            movieGenre === selectedSlug ||
-            aliases.includes(movieGenre)
-        );
-    });
-};
 
 function Genres() {
     const { movies, isLoading: loading, error, retry } = useMovies();
-    const [selectedGenre, setSelectedGenre] = useState(null);
+    // The chosen genre is in the address, so links and the Back button work.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const slug = searchParams.get("genre");
+    const selectedGenre = GENRES.find((genre) => genre.slug === slug) || null;
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [slug]);
 
     // Get movies belonging to the selected genre.
     const filteredMovies = useMemo(() => {
@@ -129,7 +36,7 @@ function Genres() {
     // Genres with movies come first, each with a few of its posters.
     const genreList = useMemo(
         () =>
-            genres
+            GENRES
                 .map((genre) => ({
                     ...genre,
                     movies: movies.filter((movie) => movieMatchesGenre(movie, genre)),
@@ -138,33 +45,15 @@ function Genres() {
         [movies]
     );
 
-    const handleGenreClick = (genre) => {
-        setSelectedGenre(genre);
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-        });
-    };
-
-    const handleBackToGenres = () => {
-        setSelectedGenre(null);
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-        });
-    };
-
     return (
-        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 text-white sm:px-6 lg:px-12 lg:pt-28">
+        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-32 text-white sm:px-6 lg:px-12 lg:pt-28">
 
             {/* PAGE HEADING */}
             {selectedGenre ? (
                 <>
                     <button
                         type="button"
-                        onClick={handleBackToGenres}
+                        onClick={() => setSearchParams({})}
                         className="mb-4 inline-flex items-center gap-2 py-2 font-medium text-gray-300 hover:text-white"
                     >
                         <ArrowLeft size={17} />
@@ -207,7 +96,7 @@ function Genres() {
                         <button
                             key={genre.slug}
                             type="button"
-                            onClick={() => handleGenreClick(genre)}
+                            onClick={() => setSearchParams({ genre: genre.slug })}
                             className="flex h-32 items-center justify-between gap-4 overflow-hidden rounded bg-crown-surface pl-5 text-left hover:bg-crown-raised sm:h-36"
                         >
                             <span className="min-w-0">

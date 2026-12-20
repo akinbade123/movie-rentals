@@ -16,7 +16,7 @@ function Search() {
     const results = searchMovies(movies, query);
 
     return (
-        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-24 sm:px-6 lg:px-12 lg:pt-28">
+        <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-16 pt-32 sm:px-6 lg:px-12 lg:pt-28">
             <PageHeader
                 title={query ? `Results for “${query}”` : "Search CrownMovie"}
                 subtitle={!isLoading && query && !error ? `${results.length} ${results.length === 1 ? "movie" : "movies"} found` : undefined}

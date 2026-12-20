@@ -369,7 +369,7 @@ function MovieDetails({ id }) {
                     <main>
                         <section
                             aria-label={movie.title}
-                            className="relative mt-12 flex min-h-[calc(100svh-3rem)] w-full overflow-hidden sm:mt-14 md:min-h-[clamp(560px,48vw,800px)] lg:mt-16"
+                            className="relative flex min-h-svh w-full overflow-hidden md:min-h-[clamp(620px,52vw,860px)]"
                         >
                             <MovieBackdrop
                                 title={movie.title}
@@ -385,13 +385,13 @@ function MovieDetails({ id }) {
                             <button
                                 type="button"
                                 onClick={() => navigate(-1)}
-                                className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-md bg-crown-ink/80 px-3 py-2 font-medium text-white hover:text-crown-coral sm:left-6 md:bg-transparent md:pl-0 lg:left-12"
+                                className="absolute left-4 top-18 z-20 inline-flex items-center gap-2 rounded-md bg-crown-ink/80 px-3 py-2 font-medium text-white hover:text-crown-coral sm:left-6 md:bg-transparent md:pl-0 lg:left-12"
                             >
                                 <ArrowLeft size={20} />
                                 Back
                             </button>
 
-                            <div className="relative z-10 flex w-full flex-col justify-end px-4 pb-8 pt-40 sm:px-6 md:justify-center md:pb-10 md:pt-20 lg:px-12">
+                            <div className="relative z-10 flex w-full flex-col justify-end px-4 pb-8 pt-40 sm:px-6 md:justify-center md:pb-10 md:pt-32 lg:px-12">
                                 <div className="max-w-xl">
                                     <h1 className="wrap-break-words font-display text-6xl font-extrabold leading-[0.88] text-white sm:text-7xl lg:text-8xl">
                                         {movie.title}

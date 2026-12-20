@@ -65,10 +65,13 @@ function Artwork({
             src={current}
             alt={alt ?? title}
             loading={loading}
-            decoding="async"
+            // Main pictures are unpacked before they are drawn, so they never flash blank.
+            decoding={loading === "eager" ? "sync" : "async"}
             fetchPriority={loading === "eager" ? "high" : undefined}
             draggable="false"
-            onLoad={() => {
+            onLoad={async (event) => {
+                // Keep the preview until the picture can really be drawn.
+                await event.currentTarget.decode().catch(() => {});
                 loadedPictures.add(current);
                 setLoadedSrc(current);
                 onLoad?.();
